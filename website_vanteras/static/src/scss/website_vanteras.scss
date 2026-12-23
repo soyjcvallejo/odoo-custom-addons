@@ -1,0 +1,775 @@
+// Vanteras Motors · portada cinematográfica (propuesta B)
+// Estilos acotados bajo .vnt-page: no alteran otras páginas del sitio.
+// Sin peticiones externas: la tipografía IBM Plex Sans se usa si está
+// instalada en el equipo y, si no, cae a la pila del sistema.
+
+body:has(.vnt-page),
+#wrapwrap:has(.vnt-page) {
+    background: #141315;
+}
+
+#wrapwrap:has(.vnt-page) > main {
+    padding: 0;
+}
+
+.vnt-page {
+    --vnt-graphite: #292729;
+    --vnt-graphite-deep: #141315;
+    --vnt-green: #1CAA88;
+    --vnt-green-ink: #0E735C;
+    --vnt-silver: #BFC0C2;
+    --vnt-white: #F5F4F2;
+    --vnt-ink: #292729;
+    --vnt-muted-light: #5F6266;
+    --vnt-line-dark: rgba(245, 244, 242, .14);
+    --vnt-line-light: #D8D6D2;
+    --vnt-font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --vnt-pad: 22px;
+    --vnt-cut: 16%;
+
+    position: relative;
+    overflow-x: clip;
+    background: var(--vnt-graphite);
+    color: var(--vnt-white);
+    font-family: var(--vnt-font);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    img {
+        display: block;
+        max-width: 100%;
+    }
+
+    p {
+        margin: 0;
+        text-wrap: pretty;
+    }
+
+    a {
+        color: inherit;
+    }
+
+    h1,
+    h2,
+    h3 {
+        margin: 0;
+        font-weight: 700;
+        letter-spacing: -.02em;
+        line-height: 1.04;
+        text-wrap: balance;
+    }
+
+    ::selection {
+        background: var(--vnt-green);
+        color: var(--vnt-graphite-deep);
+    }
+
+    /* ---------- Cabecera ---------- */
+    .vnt-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px var(--vnt-pad) 14px;
+    }
+
+    .vnt-brand {
+        display: block;
+        width: 116px;
+        max-width: 100%;
+        flex: none;
+        text-decoration: none;
+    }
+
+    .vnt-brand img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 149.64 / 95.84;
+        object-fit: contain;
+    }
+
+    .vnt-head__place {
+        display: none;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--vnt-silver);
+        white-space: nowrap;
+    }
+
+    .vnt-head--over {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 6;
+        padding-top: 18px;
+    }
+
+    /* ---------- Tipografía y acciones ---------- */
+    .vnt-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        color: var(--vnt-green);
+        line-height: 1.3;
+    }
+
+    .vnt-eyebrow::before {
+        content: "";
+        flex: none;
+        width: 22px;
+        height: 2px;
+        background: currentColor;
+        transform: skewX(-28deg);
+    }
+
+    .vnt-lede {
+        margin-top: 14px;
+        font-size: 16.5px;
+        line-height: 1.58;
+        color: var(--vnt-silver);
+        max-width: 44ch;
+    }
+
+    .vnt-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .vnt-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 52px;
+        padding: 12px 22px;
+        border-radius: 2px;
+        font-size: 15.5px;
+        font-weight: 600;
+        letter-spacing: .005em;
+        text-decoration: none;
+        text-align: center;
+        cursor: pointer;
+        transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+    }
+
+    .vnt-btn svg {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        transition: transform .2s ease;
+    }
+
+    .vnt-btn:hover svg {
+        transform: translateX(3px);
+    }
+
+    .vnt-btn:focus-visible {
+        outline: 2px solid var(--vnt-white);
+        outline-offset: 3px;
+    }
+
+    .vnt-btn--primary {
+        background: var(--vnt-green);
+        color: var(--vnt-graphite-deep);
+    }
+
+    .vnt-btn--primary:hover {
+        background: #27b695;
+        color: var(--vnt-graphite-deep);
+    }
+
+    .vnt-btn--ghost {
+        border: 1px solid rgba(245, 244, 242, .34);
+        color: var(--vnt-white);
+        background: transparent;
+    }
+
+    .vnt-btn--ghost:hover {
+        border-color: var(--vnt-green);
+        background: rgba(28, 170, 136, .09);
+        color: var(--vnt-white);
+    }
+
+    .vnt-contact-hint {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--vnt-silver);
+    }
+
+    .vnt-contact-hint a {
+        color: var(--vnt-white);
+        text-decoration: underline;
+        text-decoration-color: var(--vnt-green);
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1.5px;
+    }
+
+    .vnt-contact-hint a:hover {
+        text-decoration-color: var(--vnt-white);
+    }
+
+    /* ---------- Hero (fotografía a sangre) ---------- */
+    .vnt-hero {
+        position: relative;
+        min-height: 100svh;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 0 var(--vnt-pad) 74px;
+        overflow: hidden;
+        background: var(--vnt-graphite-deep);
+    }
+
+    .vnt-hero__media {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background: #111012;
+    }
+
+    .vnt-hero__media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 30%;
+    }
+
+    .vnt-hero__media::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(120% 70% at 0% 0%, rgba(12, 11, 13, .9) 0%, rgba(12, 11, 13, 0) 62%),
+            linear-gradient(180deg, rgba(12, 11, 13, .88) 0%, rgba(12, 11, 13, .6) 14%, rgba(12, 11, 13, .12) 30%, rgba(12, 11, 13, 0) 44%);
+        z-index: 1;
+    }
+
+    .vnt-hero__edge {
+        display: none;
+    }
+
+    .vnt-hero__wedge {
+        position: absolute;
+        left: calc(-1 * var(--vnt-pad));
+        right: calc(-1 * var(--vnt-pad));
+        top: -80px;
+        bottom: -74px;
+        z-index: -1;
+        background: var(--vnt-graphite-deep);
+        clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 100%);
+        pointer-events: none;
+    }
+
+    .vnt-hero__wedge svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    .vnt-hero__body {
+        position: relative;
+        z-index: 2;
+        max-width: none;
+    }
+
+    .vnt-hero .vnt-lede {
+        margin-top: 12px;
+    }
+
+    .vnt-hero .vnt-actions {
+        margin-top: 20px;
+    }
+
+    .vnt-hero .vnt-contact-hint {
+        margin-top: 11px;
+    }
+
+    .vnt-hero h1 {
+        font-size: clamp(2.4rem, 9.8vw, 4.2rem);
+        margin-top: 11px;
+    }
+
+    .vnt-media-tag {
+        position: absolute;
+        z-index: 3;
+        top: 110px;
+        right: var(--vnt-pad);
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: rgba(245, 244, 242, .72);
+        background: rgba(15, 14, 16, .5);
+        padding: 4px 8px;
+        border: 1px solid rgba(245, 244, 242, .14);
+    }
+
+    /* ---------- Sección clara: proceso de importación ---------- */
+    .vnt-flow {
+        background: var(--vnt-white);
+        color: var(--vnt-ink);
+        padding: 50px var(--vnt-pad) 54px;
+    }
+
+    .vnt-flow__inner {
+        max-width: 1180px;
+        margin: 0 auto;
+    }
+
+    .vnt-flow .vnt-eyebrow {
+        color: var(--vnt-green-ink);
+    }
+
+    .vnt-flow h2 {
+        font-size: clamp(1.85rem, 6.6vw, 2.9rem);
+        margin-top: 14px;
+        max-width: 17ch;
+    }
+
+    .vnt-flow__intro {
+        margin-top: 14px;
+        color: #3F4246;
+        font-size: 16px;
+        max-width: 60ch;
+    }
+
+    .vnt-steps {
+        display: grid;
+        grid-template-columns: 1fr;
+        margin: 30px 0 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--vnt-line-light);
+    }
+
+    .vnt-step {
+        position: relative;
+        padding: 18px 0 20px;
+        border-bottom: 1px solid var(--vnt-line-light);
+    }
+
+    .vnt-step__num {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: .14em;
+        color: var(--vnt-green-ink);
+    }
+
+    .vnt-step__num::before {
+        content: "";
+        width: 24px;
+        height: 2px;
+        background: var(--vnt-green);
+        transform: skewX(-28deg);
+    }
+
+    .vnt-step h3 {
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        margin-top: 7px;
+        line-height: 1.2;
+    }
+
+    .vnt-step p {
+        margin-top: 6px;
+        color: var(--vnt-muted-light);
+        font-size: 15px;
+        line-height: 1.5;
+        max-width: 38ch;
+    }
+
+    .vnt-flow__note {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 24px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #4A4D51;
+        max-width: 62ch;
+    }
+
+    .vnt-flow__note::before {
+        content: "";
+        flex: none;
+        width: 18px;
+        height: 3px;
+        margin-top: 8px;
+        background: var(--vnt-green);
+        transform: skewX(-28deg);
+    }
+
+    /* ---------- Pie ---------- */
+    .vnt-foot {
+        background: var(--vnt-graphite-deep);
+        border-top: 1px solid var(--vnt-line-dark);
+        padding: 42px var(--vnt-pad) 92px;
+    }
+
+    .vnt-foot a {
+        color: var(--vnt-white);
+    }
+
+    .vnt-foot__inner {
+        max-width: 1180px;
+        margin: 0 auto;
+    }
+
+    .vnt-foot__grid {
+        display: grid;
+        gap: 30px;
+    }
+
+    .vnt-foot__brand .vnt-brand {
+        width: 150px;
+    }
+
+    .vnt-foot__tag {
+        margin-top: 12px;
+        font-size: 14px;
+        color: var(--vnt-silver);
+        max-width: 30ch;
+    }
+
+    .vnt-foot__col h2 {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        color: var(--vnt-green);
+    }
+
+    .vnt-foot__list {
+        list-style: none;
+        margin: 14px 0 0;
+        padding: 0;
+        display: grid;
+        gap: 9px;
+        font-size: 15px;
+        color: var(--vnt-white);
+    }
+
+    .vnt-foot__list span {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: #9C9EA1;
+        margin-bottom: 1px;
+    }
+
+    .vnt-foot__list a {
+        text-decoration: none;
+        border-bottom: 1px solid rgba(28, 170, 136, .55);
+        padding-bottom: 1px;
+    }
+
+    .vnt-foot__list a:hover {
+        border-bottom-color: var(--vnt-white);
+    }
+
+    .vnt-foot__addr {
+        color: var(--vnt-silver);
+        max-width: 36ch;
+        line-height: 1.5;
+        font-style: normal;
+        margin: 0;
+    }
+
+    .vnt-foot__base {
+        margin-top: 32px;
+        padding-top: 16px;
+        border-top: 1px solid var(--vnt-line-dark);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #8E9094;
+    }
+}
+
+/* ---------- Adaptación a escritorio ---------- */
+@media (min-width: 640px) {
+    .vnt-page {
+        .vnt-actions {
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .vnt-actions .vnt-btn {
+            flex: 0 0 auto;
+        }
+    }
+}
+
+@media (min-width: 900px) {
+    .vnt-page {
+        --vnt-pad: 56px;
+
+        .vnt-head {
+            padding: 24px var(--vnt-pad) 18px;
+        }
+
+        .vnt-head__place {
+            display: block;
+        }
+
+        .vnt-brand {
+            width: 150px;
+        }
+
+        .vnt-head--over {
+            padding-top: 26px;
+        }
+
+        .vnt-lede {
+            font-size: 17.5px;
+            margin-top: 22px;
+        }
+
+        .vnt-contact-hint {
+            font-size: 13.5px;
+        }
+
+        /* Hero */
+        .vnt-hero {
+            display: grid;
+            grid-template-columns: 53% 47%;
+            align-items: stretch;
+            min-height: 100svh;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .vnt-hero__media {
+            position: relative;
+            inset: auto;
+            order: 2;
+            height: 100%;
+            clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+        }
+
+        .vnt-hero__media img {
+            object-position: 50% 38%;
+        }
+
+        .vnt-hero__media::before {
+            display: none;
+        }
+
+        .vnt-hero__media::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(20, 19, 21, .62) 0%, rgba(20, 19, 21, 0) 38%),
+                linear-gradient(180deg, rgba(15, 14, 16, .28) 0%, rgba(15, 14, 16, 0) 26%);
+            z-index: 1;
+        }
+
+        .vnt-hero__edge {
+            display: block;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .vnt-hero__wedge {
+            display: none;
+        }
+
+        .vnt-hero__body {
+            order: 1;
+            align-self: center;
+            padding: 128px 36px 76px var(--vnt-pad);
+            max-width: 620px;
+            width: 100%;
+        }
+
+        .vnt-hero h1 {
+            margin-top: 20px;
+            font-size: clamp(3rem, 5.2vw, 4.3rem);
+        }
+
+        .vnt-media-tag {
+            top: auto;
+            bottom: 24px;
+            right: 28px;
+        }
+
+        /* Sección clara */
+        .vnt-flow {
+            padding: 84px var(--vnt-pad) 88px;
+        }
+
+        .vnt-flow h2 {
+            margin-top: 16px;
+        }
+
+        .vnt-flow__intro {
+            font-size: 17px;
+            margin-top: 16px;
+        }
+
+        .vnt-steps {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0 30px;
+            margin-top: 46px;
+            border-top: 0;
+        }
+
+        .vnt-step {
+            border-bottom: 0;
+            border-top: 1px solid var(--vnt-line-light);
+            padding: 20px 0 0;
+        }
+
+        .vnt-step::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            left: 0;
+            width: 38px;
+            height: 3px;
+            background: var(--vnt-green);
+            transform: skewX(-28deg);
+            transform-origin: left;
+        }
+
+        .vnt-step h3 {
+            font-size: 20px;
+            margin-top: 10px;
+        }
+
+        .vnt-step p {
+            font-size: 15.5px;
+            margin-top: 8px;
+        }
+
+        .vnt-flow__note {
+            margin-top: 38px;
+            font-size: 13.5px;
+        }
+
+        /* Pie */
+        .vnt-foot {
+            padding: 56px var(--vnt-pad) 92px;
+        }
+
+        .vnt-foot__grid {
+            grid-template-columns: 1.05fr 1fr;
+            gap: 48px;
+            align-items: start;
+        }
+
+        .vnt-foot__col--contact {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 26px 32px;
+        }
+
+        .vnt-foot__col--contact h2 {
+            grid-column: 1 / -1;
+            margin-bottom: -6px;
+        }
+    }
+}
+
+@media (min-width: 1100px) {
+    .vnt-page {
+        .vnt-hero h1 {
+            font-size: 4.45rem;
+        }
+    }
+}
+
+/* ---------- Movimiento (respetando la preferencia del usuario) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    .vnt-page {
+        .vnt-hero__body > :not(.vnt-hero__wedge) {
+            animation: vnt-rise .62s cubic-bezier(.2, .7, .2, 1) both;
+        }
+
+        .vnt-hero__body > :nth-child(2) {
+            animation-delay: .06s;
+        }
+
+        .vnt-hero__body > :nth-child(3) {
+            animation-delay: .12s;
+        }
+
+        .vnt-hero__body > :nth-child(4) {
+            animation-delay: .18s;
+        }
+
+        .vnt-hero__body > :nth-child(5) {
+            animation-delay: .24s;
+        }
+
+        .vnt-hero__media {
+            animation: vnt-fade .9s ease both;
+        }
+    }
+}
+
+@keyframes vnt-rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes vnt-fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vnt-page {
+        *,
+        *::before,
+        *::after {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+}
