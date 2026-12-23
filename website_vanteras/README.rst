@@ -1,0 +1,96 @@
+=========================
+Vanteras Motors · Portada
+=========================
+
+Módulo de sitio web de **Open Support** para VANTERAS Motors. Crea la página
+nativa editable ``/vanteras`` con la portada cinematográfica (propuesta B) y
+sus estilos propios, sin tocar el núcleo de Odoo.
+
+.. contents::
+   :local:
+
+Uso
+===
+
+Tras instalar el módulo queda disponible la página ``/vanteras``:
+
+- Es un ``website.page`` nativo: se publica, se edita desde el editor web
+  (botón *Editar*) y se comporta como cualquier página del sitio.
+- Se crea dentro de ``<data noupdate="1">``, por lo que las ediciones del
+  cliente y los cambios de contenido se conservan al actualizar el módulo.
+- La página no muestra la cabecera ni el pie predeterminados del sitio
+  (``header_visible`` y ``footer_visible`` en ``False``); la cabecera y el pie
+  visibles forman parte del contenido editable de la propia página.
+- Para usarla como página de inicio: *Sitio web → Configuración → Página de
+  inicio* y escribir ``/vanteras`` (campo ``website.homepage_url``).
+
+Contacto y marca
+================
+
+El módulo no incluye imágenes, fuentes ni datos de contacto reales:
+
+- **Logo**: se sirve dinámicamente el logo del sitio
+  (``/web/image/website/<ID>/logo``) en cabecera y pie. Se configura en
+  *Sitio web → Configuración → Logo*.
+- **Teléfono, WhatsApp, correo y dirección**: se leen en QWeb de la compañía
+  del sitio (``website.company_id``). Se configuran en *Ajustes → Compañías*.
+  El enlace de WhatsApp se arma concatenando ``https://wa.me/`` con los dígitos
+  ASCII del teléfono y el enlace telefónico usa ``tel:`` con el número en
+  formato internacional (``+`` y dígitos). Si falta un dato, el bloque
+  correspondiente no se muestra (no se generan enlaces vacíos).
+- **Foto de portada**: campo binario ``vanteras_hero_image`` del modelo
+  ``website`` (y texto alternativo opcional ``vanteras_hero_image_alt``), ambos
+  editables en el formulario del sitio (*Sitio web → Configuración*). Se sirve
+  por ``/web/image/website/<ID>/vanteras_hero_image``; si no está definida se
+  muestra el marcador de posición de Odoo (``/web/static/img/placeholder.png``).
+
+Configurar logo y foto por ORM (entorno local/pruebas)
+------------------------------------------------------
+
+.. code-block:: python
+
+    from odoo.tools.binary import BinaryBytes
+
+    website = env["website"].search([], limit=1)
+    website.write({
+        "logo": BinaryBytes(open("/ruta/logo-motors.png", "rb").read()),
+        "vanteras_hero_image": BinaryBytes(open("/ruta/foto-b.jpg", "rb").read()),
+        "vanteras_hero_image_alt": "Imagen conceptual de un vehículo eléctrico e híbrido",
+    })
+    env.cr.commit()
+
+También puede hacerse con ``odoo-bin shell`` sobre la base de pruebas. No se
+configuran desde *Ajustes → Técnico → Parámetros del sistema*; lo recomendable
+es hacerlo con la API ORM o desde el formulario del sitio.
+
+Tipografía
+==========
+
+Los estilos usan ``"IBM Plex Sans"`` si está instalada en el equipo del
+visitante y caen a ``"Helvetica Neue", Arial, sans-serif``. No se carga ninguna
+fuente externa ni se versionan archivos de fuente en el repositorio.
+
+Pruebas del módulo
+==================
+
+.. code-block:: bash
+
+    odoo-bin -d <base_de_pruebas> -i website_vanteras --test-tags /website_vanteras --stop-after-init
+
+Las pruebas verifican la configuración de la página, ``noupdate``, el render
+con datos de compañía ficticios, el comportamiento sin datos de contacto, la
+foto servida desde el campo del sitio y el uso de ``/vanteras`` como inicio.
+
+Mantenimiento
+=============
+
+- Estilos: ``static/src/scss/website_vanteras.scss``, todo acotado bajo
+  ``.vnt-page`` para no afectar otras páginas.
+- Plantilla y página: ``views/website_vanteras_templates.xml``.
+- Campos de imagen: ``models/website.py``.
+- Sin controladores ni JavaScript propios.
+
+Licencia
+========
+
+GPL-3, según la licencia del repositorio. Ver ``LICENSE``.

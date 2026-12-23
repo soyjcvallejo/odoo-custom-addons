@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Part of website_vanteras. See LICENSE file for full copyright and licensing details. -->
+<odoo>
+    <!-- noupdate="1": la edición que el cliente haga en la página se conserva
+         al actualizar el módulo. -->
+    <data noupdate="1">
+        <template id="vanteras_page" name="Vanteras · Portada">
+            <t t-call="website.layout" pageName.f="vanteras">
+                <t t-set="vnt_company" t-value="website.company_id or res_company"/>
+                <t t-set="vnt_phone" t-value="(vnt_company.phone or '').strip()"/>
+                <t t-set="vnt_email" t-value="(vnt_company.email or '').strip()"/>
+                <t t-set="vnt_wa" t-value="''.join(c for c in vnt_phone if c.isascii() and c.isdigit())"/>
+                <t t-set="vnt_tel" t-value="('+' + vnt_wa) if vnt_wa else ''"/>
+                <t t-set="vnt_addr" t-value="', '.join([v for v in [vnt_company.street, vnt_company.street2, vnt_company.city, vnt_company.state_id.name, vnt_company.country_id.name] if v])"/>
+                <t t-set="vnt_hero_src" t-value="('/web/image/website/%s/vanteras_hero_image' % website.id) if website.vanteras_hero_image else '/web/static/img/placeholder.png'"/>
+                <t t-set="vnt_hero_alt" t-value="website.vanteras_hero_image_alt or 'Imagen conceptual de la portada'"/>
+                <t t-set="vnt_primary_href" t-value="('https://wa.me/' + vnt_wa) if vnt_wa else (('tel:' + vnt_tel) if vnt_tel else (('mailto:' + vnt_email) if vnt_email else '#vnt-contacto'))"/>
+                <t t-set="vnt_logo_src" t-value="'/web/image/website/%s/logo' % website.id"/>
+
+                <div class="vnt-page oe_structure" id="wrap">
+                    <section class="vnt-hero" aria-labelledby="vnt-titulo">
+                        <header class="vnt-head vnt-head--over">
+                            <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                                <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                            </a>
+                            <span class="vnt-head__place">Santa Cruz de la Sierra · Bolivia</span>
+                        </header>
+
+                        <div class="vnt-hero__media">
+                            <span class="vnt-media-tag">Imagen conceptual</span>
+                            <img t-att-src="vnt_hero_src" t-att-alt="vnt_hero_alt" loading="eager" fetchpriority="high"/>
+                        </div>
+
+                        <svg class="vnt-hero__edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                            <line x1="59.58" y1="0" x2="53" y2="100" stroke="#1CAA88" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                            <line x1="60.5" y1="0" x2="53.92" y2="100" stroke="rgba(245,244,242,.22)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                        </svg>
+
+                        <div class="vnt-hero__body">
+                            <div class="vnt-hero__wedge" aria-hidden="true">
+                                <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+                                    <line x1="0" y1="12" x2="100" y2="0" stroke="#1CAA88" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                                    <line x1="0" y1="14" x2="100" y2="2" stroke="rgba(245,244,242,.2)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+                                </svg>
+                            </div>
+                            <p class="vnt-eyebrow">Santa Cruz de la Sierra</p>
+                            <h1 id="vnt-titulo">¿Eléctrico o híbrido para tu día a día?</h1>
+                            <p class="vnt-lede">Te ayudamos a elegir según tus recorridos y tus opciones de carga. Gestionamos la importación bajo pedido desde China a Santa Cruz de la Sierra.</p>
+                            <div class="vnt-actions">
+                                <a class="vnt-btn vnt-btn--primary" t-att-href="vnt_primary_href" target="_blank" rel="noopener noreferrer">Quiero asesoría<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                                <a class="vnt-btn vnt-btn--ghost" href="#vnt-importacion">Cómo funciona la importación<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                            </div>
+                            <p class="vnt-contact-hint" t-if="vnt_tel">
+                                <span>Asesoría por WhatsApp · </span>
+                                <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                            </p>
+                        </div>
+                    </section>
+
+                    <section class="vnt-flow" id="vnt-importacion" aria-labelledby="vnt-flow">
+                        <div class="vnt-flow__inner">
+                            <p class="vnt-eyebrow">Cómo importamos</p>
+                            <h2 id="vnt-flow">Tu vehículo se importa bajo pedido.</h2>
+                            <p class="vnt-flow__intro">Gestionamos la compra, la logística, la importación y la entrega. Cada importación se cotiza según su alcance.</p>
+                            <ol class="vnt-steps">
+                                <li class="vnt-step"><span class="vnt-step__num">01</span><h3>Eliges</h3><p>Defines el uso, tus recorridos y la tecnología que te conviene.</p></li>
+                                <li class="vnt-step"><span class="vnt-step__num">02</span><h3>Compramos</h3><p>Compramos el vehículo al proveedor en China.</p></li>
+                                <li class="vnt-step"><span class="vnt-step__num">03</span><h3>Importamos</h3><p>Gestionamos la logística y la importación a Bolivia.</p></li>
+                                <li class="vnt-step"><span class="vnt-step__num">04</span><h3>Entregamos</h3><p>Coordinamos la entrega en Santa Cruz de la Sierra.</p></li>
+                            </ol>
+                            <p class="vnt-flow__note">Los costos, el alcance y los plazos se confirman en la cotización.</p>
+                        </div>
+                    </section>
+
+                    <footer class="vnt-foot" id="vnt-contacto">
+                        <div class="vnt-foot__inner">
+                            <div class="vnt-foot__grid">
+                                <div class="vnt-foot__brand">
+                                    <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                                        <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                                    </a>
+                                    <p class="vnt-foot__tag">Importación de vehículos híbridos y eléctricos.</p>
+                                </div>
+                                <div class="vnt-foot__col vnt-foot__col--contact">
+                                    <h2>Contacto</h2>
+                                    <ul class="vnt-foot__list" t-if="vnt_wa or vnt_tel">
+                                        <li t-if="vnt_wa">
+                                            <span>WhatsApp</span>
+                                            <a t-att-href="'https://wa.me/' + vnt_wa" target="_blank" rel="noopener noreferrer"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                        <li t-if="vnt_tel">
+                                            <span>Teléfono</span>
+                                            <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                    </ul>
+                                    <ul class="vnt-foot__list" t-if="vnt_email or vnt_addr">
+                                        <li t-if="vnt_email">
+                                            <span>Correo</span>
+                                            <a t-att-href="'mailto:' + vnt_email"><t t-out="vnt_email"/></a>
+                                        </li>
+                                        <li t-if="vnt_addr">
+                                            <span>Dirección</span>
+                                            <address class="vnt-foot__addr"><t t-out="vnt_addr"/></address>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="vnt-foot__base">
+                                <span>VANTERAS Motors · Santa Cruz de la Sierra</span>
+                                <span>Aviso de privacidad · pendiente de aprobación.</span>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            </t>
+        </template>
+
+        <record id="vanteras_page_record" model="website.page">
+            <field name="url">/vanteras</field>
+            <field name="view_id" ref="vanteras_page"/>
+            <field name="is_published" eval="True"/>
+            <field name="website_indexed" eval="True"/>
+            <field name="header_visible" eval="False"/>
+            <field name="footer_visible" eval="False"/>
+            <field name="website_meta_title">Vanteras Motors · Vehículos híbridos y eléctricos en Santa Cruz</field>
+            <field name="website_meta_description">¿Eléctrico o híbrido para tu día a día? Te ayudamos a elegir según tus recorridos y tus opciones de carga. Importación bajo pedido desde China a Santa Cruz de la Sierra.</field>
+        </record>
+    </data>
+
+    <data>
+        <record id="view_website_form_vanteras" model="ir.ui.view">
+            <field name="name">website.form.vanteras</field>
+            <field name="model">website</field>
+            <field name="inherit_id" ref="website.view_website_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='logo']" position="after">
+                    <field name="vanteras_hero_image" widget="image" class="oe_avatar w-auto float-start"/>
+                    <field name="vanteras_hero_image_alt"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
