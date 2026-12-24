@@ -275,6 +275,54 @@ class TestWebsiteVanteras(HttpCase):
         # Sin foto configurada se sirve el marcador de posición de Odoo.
         self.assertIn("/web/static/img/placeholder.png", content)
 
+    def test_header_navigation_links(self):
+        """Cabecera de portada: logo a inicio, acceso visible a guía y proceso,
+        contacto al ancla del pie, sin JS y conservando WhatsApp y anclas."""
+        self._without_hero_image()
+        self.company.write({"phone": "+591 70000000"})
+        content = self._render_page()
+        document = lxml_html.fromstring(content)
+        headers = document.xpath(
+            "//header[contains(concat(' ', normalize-space(@class), ' '), ' vnt-head ')]"
+        )
+        self.assertEqual(len(headers), 1, "La portada debe tener una única cabecera .vnt-head")
+        header = headers[0]
+        brand_hrefs = header.xpath(
+            "./a[contains(concat(' ', normalize-space(@class), ' '), ' vnt-brand ')]/@href"
+        )
+        self.assertEqual(brand_hrefs, ["/"])
+        navs = header.xpath(
+            "./nav[contains(concat(' ', normalize-space(@class), ' '), ' vnt-nav ')]"
+        )
+        self.assertEqual(len(navs), 1, "Falta la navegación .vnt-nav en la cabecera")
+        self.assertEqual(navs[0].get("aria-label"), "Navegación principal")
+        links = [
+            (" ".join(a.text_content().split()), a.get("href"))
+            for a in navs[0].xpath("./a")
+        ]
+        self.assertEqual(
+            links,
+            [
+                ("Eléctrico o híbrido", "/electrico-o-hibrido"),
+                ("Cómo importamos", "/como-importamos"),
+                ("Contacto", "#vnt-contacto"),
+            ],
+        )
+        # WhatsApp como acción principal y anclas reales del proceso y del pie.
+        self.assertIn("wa.me/59170000000", content)
+        self.assertEqual(document.xpath("//*[@id='vnt-importacion']/@id"), ["vnt-importacion"])
+        self.assertEqual(document.xpath("//*[@id='vnt-contacto']/@id"), ["vnt-contacto"])
+        self.assertEqual(document.xpath("//*[@id='vnt-titulo']/@id"), ["vnt-titulo"])
+        self.assertEqual(
+            document.xpath(
+                "//a[contains(concat(' ', normalize-space(@class), ' '), "
+                "' vnt-btn--primary ')]/@href"
+            ),
+            ["https://wa.me/59170000000"],
+        )
+        # Sin JavaScript dentro de la portada.
+        self.assertEqual(document.xpath("//*[self::script]"), [])
+
     def test_address_ignores_trailing_period_and_comma(self):
         """Regresión: calle/clave con punto final no deben producir «.,» al unir
         los campos. Solo se recorta el punto/coma final de cada parte; el punto

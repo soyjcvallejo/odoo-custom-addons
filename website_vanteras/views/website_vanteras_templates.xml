@@ -23,6 +23,11 @@
                             <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
                                 <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
                             </a>
+                            <nav class="vnt-nav" aria-label="Navegación principal">
+                                <a href="/electrico-o-hibrido">Eléctrico o híbrido</a>
+                                <a href="/como-importamos">Cómo importamos</a>
+                                <a href="#vnt-contacto">Contacto</a>
+                            </nav>
                             <span class="vnt-head__place">Santa Cruz de la Sierra · Bolivia</span>
                         </header>
 
@@ -143,8 +148,8 @@
 
     <!-- C1–C5 · Páginas interiores: guía de tecnologías y proceso de importación.
          noupdate="1": las ediciones hechas con el editor web se conservan al
-         actualizar el módulo. Páginas nativas publicadas por URL, no indexadas
-         y sin enlaces desde la portada ni desde menús. -->
+         actualizar el módulo. Páginas nativas publicadas por URL, no indexadas,
+         enlazadas solo desde la navegación propia de la portada. -->
     <data noupdate="1">
         <template id="electrico_o_hibrido_page" name="Vanteras · ¿Eléctrico, híbrido o enchufable?">
             <t t-call="website.layout" pageName.f="vnt-doc">
