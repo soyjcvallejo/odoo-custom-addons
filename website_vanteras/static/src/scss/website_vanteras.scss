@@ -12,6 +12,16 @@ body:has(.vnt-page),
     padding: 0;
 }
 
+/* Foco del enlace «Ir al contenido» del chrome de Odoo, solo en la portada.
+   El estilo base de bootstrap `.btn:focus-visible` deja outline: 0 y sin
+   box-shadow; se añade un anillo blanco de 2 px con 2 px de separación, visible
+   sobre el botón y la zona oscura de la portada. No oculta ni altera el enlace
+   ni el editor. */
+body:has(.vnt-page) a.o_skip_to_content:focus-visible {
+    outline: 2px solid #F5F4F2;
+    outline-offset: 2px;
+}
+
 .vnt-page {
     --vnt-graphite: #292729;
     --vnt-graphite-deep: #141315;
@@ -24,6 +34,7 @@ body:has(.vnt-page),
     --vnt-line-dark: rgba(245, 244, 242, .14);
     --vnt-line-light: #D8D6D2;
     --vnt-font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --vnt-focus: var(--vnt-green);
     --vnt-pad: 22px;
     --vnt-cut: 16%;
 
@@ -57,6 +68,16 @@ body:has(.vnt-page),
         color: inherit;
     }
 
+    /* Foco visible y homogéneo en todos los enlaces y botones de la portada.
+       Solo outline: no altera tamaños ni provoca desplazamientos. */
+    a:focus-visible,
+    button:focus-visible,
+    [tabindex]:focus-visible {
+        outline: 2px solid var(--vnt-focus);
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+
     h1,
     h2,
     h3 {
@@ -87,6 +108,15 @@ body:has(.vnt-page),
         max-width: 100%;
         flex: none;
         text-decoration: none;
+        transition: opacity .2s ease;
+    }
+
+    .vnt-brand:hover {
+        opacity: .86;
+    }
+
+    .vnt-brand:focus-visible {
+        outline-offset: 5px;
     }
 
     .vnt-brand img {
@@ -180,6 +210,10 @@ body:has(.vnt-page),
         transform: translateX(3px);
     }
 
+    .vnt-btn:active {
+        transform: translateY(1px);
+    }
+
     .vnt-btn:focus-visible {
         outline: 2px solid var(--vnt-white);
         outline-offset: 3px;
@@ -214,15 +248,24 @@ body:has(.vnt-page),
     }
 
     .vnt-contact-hint a {
+        display: inline-block;
         color: var(--vnt-white);
         text-decoration: underline;
         text-decoration-color: var(--vnt-green);
         text-underline-offset: 4px;
         text-decoration-thickness: 1.5px;
+        /* Área táctil cómoda en móvil sin alterar la altura de la línea */
+        padding: 9px 2px;
+        margin: -9px -2px;
+        transition: text-decoration-color .2s ease;
     }
 
     .vnt-contact-hint a:hover {
         text-decoration-color: var(--vnt-white);
+    }
+
+    .vnt-contact-hint a:focus-visible {
+        outline-offset: 1px;
     }
 
     /* ---------- Hero (fotografía a sangre) ---------- */
@@ -230,6 +273,10 @@ body:has(.vnt-page),
         position: relative;
         min-height: 100svh;
         min-height: 100vh;
+        /* Anticipa el CTA en móvil/tablet dejando asomar la sección siguiente
+           (solo su antetítulo, 72 px); en pantallas bajas (360 x 640) garantiza
+           una banda mínima de fotografía sin sacar el CTA del primer pantallazo. */
+        min-height: clamp(700px, calc(100svh - 72px), 1040px);
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
@@ -256,8 +303,8 @@ body:has(.vnt-page),
         content: "";
         position: absolute;
         inset: 0;
-        background: radial-gradient(120% 70% at 0% 0%, rgba(12, 11, 13, .9) 0%, rgba(12, 11, 13, 0) 62%),
-            linear-gradient(180deg, rgba(12, 11, 13, .88) 0%, rgba(12, 11, 13, .6) 14%, rgba(12, 11, 13, .12) 30%, rgba(12, 11, 13, 0) 44%);
+        background: radial-gradient(120% 70% at 0% 0%, rgba(12, 11, 13, .94) 0%, rgba(12, 11, 13, 0) 66%),
+            linear-gradient(180deg, rgba(12, 11, 13, .92) 0%, rgba(12, 11, 13, .66) 15%, rgba(12, 11, 13, .14) 32%, rgba(12, 11, 13, 0) 46%);
         z-index: 1;
     }
 
@@ -311,17 +358,19 @@ body:has(.vnt-page),
     .vnt-media-tag {
         position: absolute;
         z-index: 3;
-        top: 110px;
+        /* Alineada con el logo y siempre sobre la foto: nunca bajo la cuña */
+        top: 26px;
         right: var(--vnt-pad);
-        font-size: 9.5px;
+        font-size: 10.5px;
         font-weight: 600;
         letter-spacing: .14em;
         text-transform: uppercase;
         white-space: nowrap;
-        color: rgba(245, 244, 242, .72);
-        background: rgba(15, 14, 16, .5);
-        padding: 4px 8px;
-        border: 1px solid rgba(245, 244, 242, .14);
+        line-height: 1.3;
+        color: var(--vnt-white);
+        background: rgba(15, 14, 16, .82);
+        padding: 5px 9px;
+        border: 1px solid rgba(245, 244, 242, .22);
     }
 
     /* ---------- Sección clara: proceso de importación ---------- */
@@ -329,6 +378,19 @@ body:has(.vnt-page),
         background: var(--vnt-white);
         color: var(--vnt-ink);
         padding: 50px var(--vnt-pad) 54px;
+    }
+
+    .vnt-flow :focus-visible {
+        outline-color: var(--vnt-green-ink);
+    }
+
+    .vnt-foot :focus-visible {
+        outline-color: var(--vnt-green);
+    }
+
+    #vnt-importacion,
+    #vnt-contacto {
+        scroll-margin-top: 16px;
     }
 
     .vnt-flow__inner {
@@ -484,9 +546,15 @@ body:has(.vnt-page),
     }
 
     .vnt-foot__list a {
+        display: inline-block;
+        /* Área táctil ≥ 24 px (WCAG 2.2 2.5.8) sin cambiar la composición:
+           el padding se compensa con margen negativo. */
+        min-height: 24px;
+        padding: 3px 0 2px;
+        margin: -3px 0 -2px;
         text-decoration: none;
         border-bottom: 1px solid rgba(28, 170, 136, .55);
-        padding-bottom: 1px;
+        transition: border-color .2s ease;
     }
 
     .vnt-foot__list a:hover {
@@ -771,5 +839,33 @@ body:has(.vnt-page),
             animation: none !important;
             transition: none !important;
         }
+
+        .vnt-btn:active {
+            transform: none;
+        }
+
+        .vnt-btn:hover svg {
+            transform: none;
+        }
+    }
+}
+
+/* ---------- Editor de Odoo: sin animaciones ni transformaciones de hover ----------
+   Evita parpadeos y saltos al arrastrar, seleccionar o abrir opciones de bloque.
+   No oculta contenido ni cambia el layout editable. */
+body.editor_enable .vnt-page {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .vnt-btn:hover,
+    .vnt-btn:active,
+    .vnt-btn:hover svg,
+    .vnt-brand:hover {
+        transform: none;
+        opacity: 1;
     }
 }
