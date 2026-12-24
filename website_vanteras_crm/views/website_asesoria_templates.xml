@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Part of website_vanteras_crm. See LICENSE file for full copyright and licensing details. -->
+<odoo>
+    <!-- C7 · Página /asesoria: borrador no publicado, no indexado y sin enlaces
+         desde la portada ni desde los menús. noupdate="1" conserva las ediciones
+         hechas con el editor web al actualizar el módulo. -->
+    <data noupdate="1">
+        <template id="vanteras_asesoria_page" name="Vanteras · Asesoría">
+            <t t-call="website.layout" pageName.f="vnt-doc">
+                <t t-set="vnt_company" t-value="website.company_id or res_company"/>
+                <t t-set="vnt_phone" t-value="(vnt_company.phone or '').strip()"/>
+                <t t-set="vnt_email" t-value="(vnt_company.email or '').strip()"/>
+                <t t-set="vnt_wa" t-value="''.join(c for c in vnt_phone if c.isascii() and c.isdigit())"/>
+                <t t-set="vnt_tel" t-value="('+' + vnt_wa) if vnt_wa else ''"/>
+                <t t-set="vnt_addr" t-value="', '.join([v for v in [x.strip().rstrip('.,') for x in [vnt_company.street, vnt_company.street2, vnt_company.city, vnt_company.state_id.name, vnt_company.country_id.name] if x] if v])"/>
+                <t t-set="vnt_logo_src" t-value="'/web/image/website/%s/logo' % website.id"/>
+
+                <div class="vnt-page vnt-page--doc oe_structure" id="wrap">
+                    <header class="vnt-doc-head">
+                        <div class="vnt-doc-head__inner">
+                            <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                                <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                            </a>
+                            <nav class="vnt-doc-nav" aria-label="Navegación de asesoría">
+                                <a href="/">Inicio</a>
+                                <a href="/electrico-o-hibrido">¿Eléctrico o híbrido?</a>
+                                <a href="/como-importamos">Cómo importamos</a>
+                                <a class="vnt-doc-nav__cta" href="#vnt-asesoria-form">Asesoría</a>
+                            </nav>
+                        </div>
+                    </header>
+
+                    <section class="vnt-doc-hero" aria-labelledby="vnt-asesoria-titulo">
+                        <div class="vnt-doc-hero__inner">
+                            <p class="vnt-eyebrow">Asesoría</p>
+                            <h1 id="vnt-asesoria-titulo">Cuéntanos tu recorrido.</h1>
+                            <p class="vnt-doc-lede">Antes de hablar de un modelo, necesitamos entender tu uso diario, tus viajes y dónde podrías cargar. Completa el formulario y te contactamos por el canal que prefieras.</p>
+                        </div>
+                    </section>
+
+                    <section class="s_website_form vnt-asesoria vnt-doc-section vnt-doc-section--soft" id="vnt-asesoria-form" data-vcss="001" data-snippet="s_website_form" aria-labelledby="vnt-asesoria-t">
+                        <div class="container vnt-asesoria__inner">
+                            <p class="vnt-eyebrow">Formulario de asesoría</p>
+                            <h2 id="vnt-asesoria-t">Datos mínimos para orientarte</h2>
+                            <p class="vnt-doc-intro">Solo pedimos un canal de contacto, el uso o recorrido que tienes en mente y, si lo sabes, dónde podrías cargar. No incluyas datos sensibles.</p>
+
+                            <form action="/website/form/" method="post" enctype="multipart/form-data"
+                                  class="o_mark_required vnt-asesoria__form" data-mark="*" data-model_name="crm.lead"
+                                  data-success-mode="message" aria-describedby="vnt-asesoria-privacidad">
+                                <input type="hidden" name="name" value="Solicitud de asesoría web"/>
+                                <div class="s_website_form_rows row s_col_no_bgcolor">
+                                    <div class="s_website_form_field s_website_form_required mb-3 col-12" data-type="char" data-name="Field">
+                                        <label class="s_website_form_label" for="vnt-a-nombre">
+                                            <span class="s_website_form_label_content">Nombre y apellido</span><span class="s_website_form_mark"> *</span>
+                                        </label>
+                                        <input class="form-control s_website_form_input" type="text" name="contact_name"
+                                               id="vnt-a-nombre" required="1" autocomplete="name" maxlength="120"/>
+                                    </div>
+
+                                    <div class="s_website_form_field mb-3 col-12 col-md-6" data-type="email" data-name="Field">
+                                        <label class="s_website_form_label" for="vnt-a-email">
+                                            <span class="s_website_form_label_content">Correo electrónico</span>
+                                        </label>
+                                        <input class="form-control s_website_form_input" type="email" name="email_from"
+                                               id="vnt-a-email" autocomplete="email" maxlength="120"
+                                               aria-describedby="vnt-a-contacto-ayuda"/>
+                                    </div>
+
+                                    <div class="s_website_form_field mb-3 col-12 col-md-6" data-type="tel" data-name="Field">
+                                        <label class="s_website_form_label" for="vnt-a-telefono">
+                                            <span class="s_website_form_label_content">Teléfono o WhatsApp</span>
+                                        </label>
+                                        <input class="form-control s_website_form_input" type="tel" name="phone"
+                                               id="vnt-a-telefono" autocomplete="tel" maxlength="40"
+                                               aria-describedby="vnt-a-contacto-ayuda"/>
+                                    </div>
+
+                                    <p class="vnt-asesoria__help col-12" id="vnt-a-contacto-ayuda">Completa al menos un correo electrónico o un teléfono. Con uno de los dos podemos contactarte.</p>
+
+                                    <div class="s_website_form_field s_website_form_required mb-3 col-12" data-type="text" data-name="Field">
+                                        <label class="s_website_form_label" for="vnt-a-uso">
+                                            <span class="s_website_form_label_content">Uso y recorrido</span><span class="s_website_form_mark"> *</span>
+                                        </label>
+                                        <textarea class="form-control s_website_form_input" name="description" id="vnt-a-uso"
+                                                  rows="4" required="1" maxlength="1200"
+                                                  placeholder="Ej.: uso urbano entre semana, viajes cortos y salidas ocasionales fuera de la ciudad."></textarea>
+                                    </div>
+
+                                    <div class="s_website_form_field s_website_form_custom mb-3 col-12" data-type="char" data-name="Field">
+                                        <label class="s_website_form_label" for="vnt-a-carga">
+                                            <span class="s_website_form_label_content">¿Dónde podrías cargar?</span>
+                                        </label>
+                                        <input class="form-control s_website_form_input" type="text" name="Carga"
+                                               id="vnt-a-carga" maxlength="200"
+                                               placeholder="Opcional. Ej.: casa, garaje o trabajo."/>
+                                    </div>
+
+                                    <div class="mb-0 py-2 col-12 s_website_form_submit" data-name="Submit Button">
+                                        <span id="s_website_form_result" role="status" aria-live="polite"></span>
+                                        <a href="#" role="button" class="btn btn-primary s_website_form_send vnt-btn vnt-btn--primary">Enviar consulta</a>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <div class="s_website_form_end_message d-none" id="vnt-asesoria-exito" role="status" aria-live="polite" tabindex="-1">
+                                <p class="vnt-asesoria__ok-title">Recibimos tu consulta.</p>
+                                <p class="vnt-asesoria__ok-text">Te contactaremos por el canal que indicaste.</p>
+                            </div>
+
+                            <p class="vnt-asesoria__privacy" id="vnt-asesoria-privacidad">Usamos estos datos solo para responder tu consulta de asesoría y gestionarla en nuestro CRM. <strong>Aviso de privacidad en revisión:</strong> este formulario no se publica ni se enlaza hasta su aprobación.</p>
+                        </div>
+                    </section>
+
+                    <footer class="vnt-foot" id="vnt-doc-foot">
+                        <div class="vnt-foot__inner">
+                            <div class="vnt-foot__grid">
+                                <div class="vnt-foot__brand">
+                                    <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                                        <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                                    </a>
+                                    <p class="vnt-foot__tag">Importación bajo pedido de vehículos de origen chino.</p>
+                                </div>
+                                <div class="vnt-foot__col vnt-foot__col--contact">
+                                    <h2>Contacto</h2>
+                                    <ul class="vnt-foot__list" t-if="vnt_wa or vnt_tel">
+                                        <li t-if="vnt_wa">
+                                            <span>WhatsApp</span>
+                                            <a t-att-href="'https://wa.me/' + vnt_wa" target="_blank" rel="noopener noreferrer"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                        <li t-if="vnt_tel">
+                                            <span>Teléfono</span>
+                                            <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                    </ul>
+                                    <ul class="vnt-foot__list" t-if="vnt_email or vnt_addr">
+                                        <li t-if="vnt_email">
+                                            <span>Correo</span>
+                                            <a t-att-href="'mailto:' + vnt_email"><t t-out="vnt_email"/></a>
+                                        </li>
+                                        <li t-if="vnt_addr">
+                                            <span>Dirección</span>
+                                            <address class="vnt-foot__addr"><t t-out="vnt_addr"/></address>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="vnt-foot__base">
+                                <span>VANTERAS Motors · Santa Cruz de la Sierra</span>
+                                <span>Aviso de privacidad · pendiente de aprobación.</span>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            </t>
+        </template>
+
+        <record id="vanteras_asesoria_page_record" model="website.page">
+            <field name="url">/asesoria</field>
+            <field name="view_id" ref="vanteras_asesoria_page"/>
+            <field name="is_published" eval="False"/>
+            <field name="website_indexed" eval="False"/>
+            <field name="header_visible" eval="False"/>
+            <field name="footer_visible" eval="False"/>
+            <field name="website_meta_title">Asesoría · Vanteras Motors</field>
+            <field name="website_meta_description">Cuéntanos tu uso y recorrido para orientarte antes de elegir un vehículo. Vanteras Motors, Santa Cruz de la Sierra. Página en borrador, no publicada.</field>
+        </record>
+    </data>
+</odoo>
