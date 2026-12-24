@@ -3,8 +3,10 @@ Vanteras Motors · Portada
 =========================
 
 Módulo de sitio web de **Open Support** para VANTERAS Motors. Crea la página
-nativa editable ``/vanteras`` con la portada cinematográfica (propuesta B) y
-sus estilos propios, sin tocar el núcleo de Odoo.
+nativa editable ``/vanteras`` con la portada cinematográfica (propuesta B),
+las páginas interiores editables ``/electrico-o-hibrido`` (guía de tecnologías)
+y ``/como-importamos`` (proceso de importación) y sus estilos propios, sin
+tocar el núcleo de Odoo.
 
 .. contents::
    :local:
@@ -23,6 +25,26 @@ Tras instalar el módulo queda disponible la página ``/vanteras``:
   visibles forman parte del contenido editable de la propia página.
 - Para usarla como página de inicio: *Sitio web → Configuración → Página de
   inicio* y escribir ``/vanteras`` (campo ``website.homepage_url``).
+
+Páginas interiores (bloque C1–C5)
+=================================
+
+``/electrico-o-hibrido`` y ``/como-importamos`` son también ``website.page``
+nativos, editables desde el editor web y creados dentro de ``<data noupdate="1">``:
+
+- **Guía** (``/electrico-o-hibrido``): compara eléctrico, híbrido convencional e
+  híbrido enchufable en ciudad, carga y viajes, con ejemplos de uso y una lista
+  de preguntas previas. No recomienda marcas ni modelos.
+- **Proceso** (``/como-importamos``): pasos de la importación bajo pedido desde
+  China a Santa Cruz de la Sierra, qué preguntar antes de pagar (costos,
+  exclusiones, vigencia y responsabilidades), preguntas frecuentes y bloque
+  «Quiénes somos» con el contacto leído de la compañía.
+
+Ambas se enlazan entre sí, a ``/`` y a ``/#vnt-contacto``. Se publican por URL
+pero **no se indexan** (``website_indexed = False``) y no están vinculadas desde
+la portada ni desde menús. Tampoco muestran la cabecera ni el pie estándar del
+sitio: usan una cabecera grafito y un pie propios, con el logo del sitio y el
+contacto de la compañía.
 
 Contacto y marca
 ================
@@ -80,13 +102,19 @@ Pruebas del módulo
 Las pruebas verifican la configuración de la página, ``noupdate``, el render
 con datos de compañía ficticios, el comportamiento sin datos de contacto, la
 foto servida desde el campo del sitio y el uso de ``/vanteras`` como inicio.
+Las páginas interiores se cubren en ``tests/test_guia_importacion.py``: URL y
+publicación sin indexación, contenido comparativo, enlaces internos y a
+``/#vnt-contacto``, ausencia de enlaces desde ``/``, contacto desde la compañía,
+render sin datos de contacto y ciclo real del editor web (editar, guardar y
+recargar) sobre la guía.
 
 Mantenimiento
 =============
 
-- Estilos: ``static/src/scss/website_vanteras.scss``, todo acotado bajo
-  ``.vnt-page`` para no afectar otras páginas.
-- Plantilla y página: ``views/website_vanteras_templates.xml``.
+- Estilos: ``static/src/scss/website_vanteras.scss``, acotados bajo
+  ``.vnt-page`` (portada) y ``.vnt-page--doc`` (páginas interiores) para no
+  afectar otras páginas.
+- Plantilla y páginas: ``views/website_vanteras_templates.xml``.
 - Campos de imagen: ``models/website.py``.
 - Sin controladores ni JavaScript propios.
 

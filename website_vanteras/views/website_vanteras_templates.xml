@@ -11,7 +11,7 @@
                 <t t-set="vnt_email" t-value="(vnt_company.email or '').strip()"/>
                 <t t-set="vnt_wa" t-value="''.join(c for c in vnt_phone if c.isascii() and c.isdigit())"/>
                 <t t-set="vnt_tel" t-value="('+' + vnt_wa) if vnt_wa else ''"/>
-                <t t-set="vnt_addr" t-value="', '.join([v for v in [vnt_company.street, vnt_company.street2, vnt_company.city, vnt_company.state_id.name, vnt_company.country_id.name] if v])"/>
+                <t t-set="vnt_addr" t-value="', '.join([v for v in [x.strip().rstrip('.,') for x in [vnt_company.street, vnt_company.street2, vnt_company.city, vnt_company.state_id.name, vnt_company.country_id.name] if x] if v])"/>
                 <t t-set="vnt_hero_src" t-value="('/web/image/website/%s/vanteras_hero_image' % website.id) if website.vanteras_hero_image else '/web/static/img/placeholder.png'"/>
                 <t t-set="vnt_hero_alt" t-value="website.vanteras_hero_image_alt or 'Imagen conceptual de la portada'"/>
                 <t t-set="vnt_primary_href" t-value="('https://wa.me/' + vnt_wa) if vnt_wa else (('tel:' + vnt_tel) if vnt_tel else (('mailto:' + vnt_email) if vnt_email else '#vnt-contacto'))"/>
@@ -138,6 +138,522 @@
                     <field name="vanteras_hero_image_alt"/>
                 </xpath>
             </field>
+        </record>
+    </data>
+
+    <!-- C1–C5 · Páginas interiores: guía de tecnologías y proceso de importación.
+         noupdate="1": las ediciones hechas con el editor web se conservan al
+         actualizar el módulo. Páginas nativas publicadas por URL, no indexadas
+         y sin enlaces desde la portada ni desde menús. -->
+    <data noupdate="1">
+        <template id="electrico_o_hibrido_page" name="Vanteras · ¿Eléctrico, híbrido o enchufable?">
+            <t t-call="website.layout" pageName.f="vnt-doc">
+                <t t-set="vnt_company" t-value="website.company_id or res_company"/>
+                <t t-set="vnt_phone" t-value="(vnt_company.phone or '').strip()"/>
+                <t t-set="vnt_email" t-value="(vnt_company.email or '').strip()"/>
+                <t t-set="vnt_wa" t-value="''.join(c for c in vnt_phone if c.isascii() and c.isdigit())"/>
+                <t t-set="vnt_tel" t-value="('+' + vnt_wa) if vnt_wa else ''"/>
+                <t t-set="vnt_addr" t-value="', '.join([v for v in [x.strip().rstrip('.,') for x in [vnt_company.street, vnt_company.street2, vnt_company.city, vnt_company.state_id.name, vnt_company.country_id.name] if x] if v])"/>
+                <t t-set="vnt_logo_src" t-value="'/web/image/website/%s/logo' % website.id"/>
+
+                <div class="vnt-page vnt-page--doc oe_structure" id="wrap">
+                    <header class="vnt-doc-head">
+                        <div class="vnt-doc-head__inner">
+                            <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                                <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                            </a>
+                            <nav class="vnt-doc-nav" aria-label="Navegación de la guía">
+                                <a href="/">Inicio</a>
+                                <a href="/como-importamos">Cómo importamos</a>
+                                <a class="vnt-doc-nav__cta" href="/#vnt-contacto">Asesoría</a>
+                            </nav>
+                        </div>
+                    </header>
+
+                    <section class="vnt-doc-hero" aria-labelledby="vnt-guia-titulo">
+                        <div class="vnt-doc-hero__inner">
+                            <p class="vnt-eyebrow">Guía de tecnologías</p>
+                            <h1 id="vnt-guia-titulo">¿Eléctrico, híbrido o enchufable?</h1>
+                            <p class="vnt-doc-lede">Elegir depende de cuánto recorras, de dónde puedas cargar y de si haces viajes largos. Esta guía compara las tres tecnologías sin recomendarte un modelo: primero entiende tu caso y después se busca el vehículo.</p>
+                            <div class="vnt-actions">
+                                <a class="vnt-btn vnt-btn--primary" href="/#vnt-contacto">Quiero asesoría<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                                <a class="vnt-btn vnt-btn--outline" href="/como-importamos">Cómo importamos<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section" id="vnt-guia-compara" aria-labelledby="vnt-guia-compara-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Comparación</p>
+                            <h2 id="vnt-guia-compara-t">Tres formas de moverte</h2>
+                            <p class="vnt-doc-intro">Las tres pueden servir para el uso diario. Cambian la forma de cargar, lo que consumen y de qué dependen en un viaje. No hay una mejor que otra sin conocer tus recorridos.</p>
+                            <div class="vnt-tech-grid">
+                                <article class="vnt-tech">
+                                    <h3>Eléctrico</h3>
+                                    <p class="vnt-tech__tag">Solo batería. Se carga en la red.</p>
+                                    <dl class="vnt-tech__facts">
+                                        <div><dt>En ciudad</dt><dd>Ágil y silencioso, sin escape. Si puedes dejar el vehículo cargando en casa o en el garaje, es el uso donde más se aprovecha.</dd></div>
+                                        <div><dt>Carga</dt><dd>Se enchufa: toma doméstica en buen estado, cargador de pared o punto público. El tiempo depende del tamaño de la batería y de la potencia disponible.</dd></div>
+                                        <div><dt>En viajes</dt><dd>Depende de la autonomía real y de si hay dónde cargar en la ruta. Hay que planificar las paradas; el clima, el aire acondicionado y la velocidad cambian el consumo.</dd></div>
+                                        <div><dt>Conviene si</dt><dd>Tus trayectos diarios son cortos y tienes un lugar seguro para cargar varias horas.</dd></div>
+                                    </dl>
+                                </article>
+                                <article class="vnt-tech">
+                                    <h3>Híbrido convencional</h3>
+                                    <p class="vnt-tech__tag">Motor de combustión con apoyo eléctrico. No se enchufa.</p>
+                                    <dl class="vnt-tech__facts">
+                                        <div><dt>En ciudad</dt><dd>Aprovecha las velocidades bajas y las detenciones para apagar el motor y recuperar energía al frenar, sin depender de un enchufe.</dd></div>
+                                        <div><dt>Carga</dt><dd>No se conecta a la red. La batería se recarga con el motor de combustión y con el frenado; la gasolina sigue siendo la fuente principal.</dd></div>
+                                        <div><dt>En viajes</dt><dd>Se reposta como cualquier vehículo de combustión y no exige planificar puntos de carga.</dd></div>
+                                        <div><dt>Conviene si</dt><dd>No tienes dónde enchufar y combinas ciudad con carretera.</dd></div>
+                                    </dl>
+                                </article>
+                                <article class="vnt-tech">
+                                    <h3>Híbrido enchufable</h3>
+                                    <p class="vnt-tech__tag">Batería recargable en la red más motor de combustión.</p>
+                                    <dl class="vnt-tech__facts">
+                                        <div><dt>En ciudad</dt><dd>Si lo cargas a diario, cubres trayectos cortos en modo eléctrico; cuando la batería se agota, sigue funcionando como híbrido.</dd></div>
+                                        <div><dt>Carga</dt><dd>Se enchufa como un eléctrico. Si no lo cargas, pierde buena parte de su ventaja frente a un híbrido convencional: llevas batería y peso extra sin usarlos.</dd></div>
+                                        <div><dt>En viajes</dt><dd>Usa gasolina cuando la batería se agota, así que no depende de puntos de carga en la ruta.</dd></div>
+                                        <div><dt>Conviene si</dt><dd>Puedes cargar en casa entre semana y también haces viajes largos.</dd></div>
+                                    </dl>
+                                </article>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section vnt-doc-section--soft" id="vnt-guia-carga" aria-labelledby="vnt-guia-carga-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Carga</p>
+                            <h2 id="vnt-guia-carga-t">Cómo se carga cada uno</h2>
+                            <p class="vnt-doc-intro">Antes de elegir, revisa dónde vas a cargar. Esto es lo que conviene tener claro.</p>
+                            <div class="vnt-charge-grid">
+                                <div class="vnt-charge">
+                                    <h3>En casa o en el garaje</h3>
+                                    <p>Es el punto más cómodo: suele ser donde el vehículo pasa la noche. Necesita un tomacorriente en buen estado o un cargador de pared. Si la instalación es antigua o compartida, pide a un electricista que la revise.</p>
+                                </div>
+                                <div class="vnt-charge">
+                                    <h3>En puntos públicos</h3>
+                                    <p>Dan flexibilidad, pero dependen de que existan, estén libres y sean compatibles. Pregunta por el tipo de conector y la potencia antes de contar con ellos.</p>
+                                </div>
+                                <div class="vnt-charge">
+                                    <h3>En el híbrido convencional</h3>
+                                    <p>No hay que cargar nada: se reposta en una estación de servicio como un vehículo de combustión.</p>
+                                </div>
+                            </div>
+                            <p class="vnt-doc-note">El tiempo de carga depende de la batería y del cargador; no es igual en un tomacorriente doméstico que en un cargador de pared. Pide el dato del vehículo concreto en lugar de un promedio.</p>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section" id="vnt-guia-ejemplos" aria-labelledby="vnt-guia-ejemplos-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Ejemplos de uso</p>
+                            <h2 id="vnt-guia-ejemplos-t">Tu rutina decide más que la ficha</h2>
+                            <p class="vnt-doc-intro">Cuatro situaciones frecuentes en Santa Cruz. Míralas como referencia, no como una regla: lo que pesa es tu rutina real.</p>
+                            <ul class="vnt-uses">
+                                <li class="vnt-use">
+                                    <p class="vnt-use__case">Vives en la ciudad, recorres pocos kilómetros al día y puedes dejar el vehículo cargando en casa.</p>
+                                    <p class="vnt-use__fit"><span>Mira primero</span> <strong>eléctrico</strong>: la carga diaria se hace en casa y los viajes largos se planifican aparte.</p>
+                                </li>
+                                <li class="vnt-use">
+                                    <p class="vnt-use__case">No tienes enchufe en casa ni en el trabajo, usas el vehículo a diario y sales de la ciudad con frecuencia.</p>
+                                    <p class="vnt-use__fit"><span>Mira primero</span> <strong>híbrido convencional</strong>: no depende de la red y conserva la autonomía del combustible.</p>
+                                </li>
+                                <li class="vnt-use">
+                                    <p class="vnt-use__case">Puedes cargar en casa, haces trayectos cortos entre semana y viajas fuera dos o tres veces al año.</p>
+                                    <p class="vnt-use__fit"><span>Mira primero</span> <strong>híbrido enchufable</strong>: electricidad en la rutina y gasolina cuando la ruta es larga.</p>
+                                </li>
+                                <li class="vnt-use">
+                                    <p class="vnt-use__case">Usas el vehículo dentro de la ciudad casi todos los días, casi nunca sales y no tienes dónde enchufar.</p>
+                                    <p class="vnt-use__fit"><span>Mira primero</span> <strong>híbrido convencional</strong>: te da el apoyo eléctrico en ciudad sin depender de un enchufe.</p>
+                                </li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section vnt-doc-section--soft" id="vnt-guia-decidir" aria-labelledby="vnt-guia-decidir-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Antes de decidir</p>
+                            <h2 id="vnt-guia-decidir-t">Pregúntate esto primero</h2>
+                            <ul class="vnt-questions">
+                                <li>¿Cuántos kilómetros haces en un día normal y en una semana? Anota trayectos reales, no el máximo.</li>
+                                <li>¿Dónde podrás cargar durante varias horas: casa, garaje o trabajo? ¿Tienes permiso y una instalación en buen estado?</li>
+                                <li>¿Cuántos viajes largos haces al año y adónde? ¿Puedes usar otro vehículo para esos viajes?</li>
+                                <li>¿Qué pasa si mañana cambias de casa o de estacionamiento?</li>
+                                <li>¿Quién revisará el mantenimiento en Santa Cruz y qué repuestos hay? Pídelo por escrito antes de comprar.</li>
+                                <li>¿Qué presupuesto total manejas, incluidos impuestos, trámites y seguro?</li>
+                            </ul>
+                            <p class="vnt-doc-note">Las autonomías, los tiempos de carga y los consumos cambian según el modelo, la versión, el clima y la forma de conducir. Por eso esta guía no da cifras generales: se piden los datos del vehículo concreto.</p>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-cta" aria-labelledby="vnt-guia-cta-t">
+                        <div class="vnt-doc-cta__inner">
+                            <p class="vnt-eyebrow">Asesoría</p>
+                            <h2 id="vnt-guia-cta-t">Cuéntanos tus recorridos.</h2>
+                            <p class="vnt-doc-cta__text">Te orientamos según tu uso y tus opciones de carga, antes de hablar de un modelo. Si luego decides avanzar, te explicamos cómo es la importación bajo pedido desde China a Santa Cruz de la Sierra.</p>
+                            <div class="vnt-actions">
+                                <a class="vnt-btn vnt-btn--primary" href="/#vnt-contacto">Quiero asesoría<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                                <a class="vnt-btn vnt-btn--ghost" href="/como-importamos">Cómo importamos<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                            </div>
+                            <p class="vnt-contact-hint" t-if="vnt_tel">
+                                <span>Asesoría por WhatsApp · </span>
+                                <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                            </p>
+                        </div>
+                    </section>
+
+                    <footer class="vnt-foot" id="vnt-doc-foot">
+                        <div class="vnt-foot__inner">
+                            <div class="vnt-foot__grid">
+                                <div class="vnt-foot__brand">
+                                    <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                                        <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                                    </a>
+                                    <p class="vnt-foot__tag">Importación bajo pedido de vehículos de origen chino.</p>
+                                </div>
+                                <div class="vnt-foot__col vnt-foot__col--contact">
+                                    <h2>Contacto</h2>
+                                    <ul class="vnt-foot__list" t-if="vnt_wa or vnt_tel">
+                                        <li t-if="vnt_wa">
+                                            <span>WhatsApp</span>
+                                            <a t-att-href="'https://wa.me/' + vnt_wa" target="_blank" rel="noopener noreferrer"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                        <li t-if="vnt_tel">
+                                            <span>Teléfono</span>
+                                            <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                    </ul>
+                                    <ul class="vnt-foot__list" t-if="vnt_email or vnt_addr">
+                                        <li t-if="vnt_email">
+                                            <span>Correo</span>
+                                            <a t-att-href="'mailto:' + vnt_email"><t t-out="vnt_email"/></a>
+                                        </li>
+                                        <li t-if="vnt_addr">
+                                            <span>Dirección</span>
+                                            <address class="vnt-foot__addr"><t t-out="vnt_addr"/></address>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="vnt-foot__base">
+                                <span>VANTERAS Motors · Santa Cruz de la Sierra</span>
+                                <span>Aviso de privacidad · pendiente de aprobación.</span>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            </t>
+        </template>
+
+        <record id="electrico_o_hibrido_page_record" model="website.page">
+            <field name="url">/electrico-o-hibrido</field>
+            <field name="view_id" ref="electrico_o_hibrido_page"/>
+            <field name="is_published" eval="True"/>
+            <field name="website_indexed" eval="False"/>
+            <field name="header_visible" eval="False"/>
+            <field name="footer_visible" eval="False"/>
+            <field name="website_meta_title">¿Eléctrico, híbrido o enchufable? · Guía | Vanteras Motors</field>
+            <field name="website_meta_description">Guía para comparar vehículo eléctrico, híbrido convencional e híbrido enchufable según tu uso en ciudad, tus opciones de carga y tus viajes. Vanteras Motors, Santa Cruz de la Sierra.</field>
+        </record>
+
+        <template id="como_importamos_page" name="Vanteras · Cómo importamos">
+            <t t-call="website.layout" pageName.f="vnt-doc">
+                <t t-set="vnt_company" t-value="website.company_id or res_company"/>
+                <t t-set="vnt_phone" t-value="(vnt_company.phone or '').strip()"/>
+                <t t-set="vnt_email" t-value="(vnt_company.email or '').strip()"/>
+                <t t-set="vnt_wa" t-value="''.join(c for c in vnt_phone if c.isascii() and c.isdigit())"/>
+                <t t-set="vnt_tel" t-value="('+' + vnt_wa) if vnt_wa else ''"/>
+                <t t-set="vnt_addr" t-value="', '.join([v for v in [x.strip().rstrip('.,') for x in [vnt_company.street, vnt_company.street2, vnt_company.city, vnt_company.state_id.name, vnt_company.country_id.name] if x] if v])"/>
+                <t t-set="vnt_logo_src" t-value="'/web/image/website/%s/logo' % website.id"/>
+
+                <div class="vnt-page vnt-page--doc oe_structure" id="wrap">
+                    <header class="vnt-doc-head">
+                        <div class="vnt-doc-head__inner">
+                            <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                                <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                            </a>
+                            <nav class="vnt-doc-nav" aria-label="Navegación de la importación">
+                                <a href="/">Inicio</a>
+                                <a href="/electrico-o-hibrido">¿Eléctrico o híbrido?</a>
+                                <a class="vnt-doc-nav__cta" href="/#vnt-contacto">Asesoría</a>
+                            </nav>
+                        </div>
+                    </header>
+
+                    <section class="vnt-doc-hero" aria-labelledby="vnt-importa-titulo">
+                        <div class="vnt-doc-hero__inner">
+                            <p class="vnt-eyebrow">Importación bajo pedido</p>
+                            <h1 id="vnt-importa-titulo">Cómo importamos tu vehículo</h1>
+                            <p class="vnt-doc-lede">Desde la compra en China hasta la llegada a Santa Cruz de la Sierra. Estos son los pasos, lo que debes preguntar por cada costo y qué responsabilidades deben quedar por escrito antes de pagar.</p>
+                            <div class="vnt-actions">
+                                <a class="vnt-btn vnt-btn--primary" href="/#vnt-contacto">Quiero asesoría<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                                <a class="vnt-btn vnt-btn--outline" href="/electrico-o-hibrido">¿Eléctrico o híbrido?<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section" id="vnt-proceso" aria-labelledby="vnt-proceso-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Paso a paso</p>
+                            <h2 id="vnt-proceso-t">De China a Santa Cruz</h2>
+                            <p class="vnt-doc-intro">Cada importación es distinta. Este es el orden habitual; el alcance y el responsable de cada etapa se fijan en la cotización.</p>
+                            <ol class="vnt-ruta">
+                                <li class="vnt-ruta__step">
+                                    <span class="vnt-ruta__num">01</span>
+                                    <div class="vnt-ruta__body">
+                                        <h3>Asesoría</h3>
+                                        <p>Hablamos de tu uso, tus recorridos, tus opciones de carga y tu presupuesto. La idea es acotar qué buscas antes de ofrecerte un vehículo.</p>
+                                    </div>
+                                </li>
+                                <li class="vnt-ruta__step">
+                                    <span class="vnt-ruta__num">02</span>
+                                    <div class="vnt-ruta__body">
+                                        <h3>Búsqueda y propuesta</h3>
+                                        <p>Con eso definido, se buscan opciones en el mercado chino. Recibes la información del vehículo que el proveedor confirma; versiones, equipamiento y disponibilidad se verifican caso por caso.</p>
+                                    </div>
+                                </li>
+                                <li class="vnt-ruta__step">
+                                    <span class="vnt-ruta__num">03</span>
+                                    <div class="vnt-ruta__body">
+                                        <h3>Cotización por escrito</h3>
+                                        <p>Antes de pagar recibes el alcance: qué incluye, qué no, vigencia, forma de pago y quién responde por cada paso. Si algo no está escrito, no lo tomes como incluido.</p>
+                                    </div>
+                                </li>
+                                <li class="vnt-ruta__step">
+                                    <span class="vnt-ruta__num">04</span>
+                                    <div class="vnt-ruta__body">
+                                        <h3>Compra al proveedor</h3>
+                                        <p>Se confirma y paga la compra en China según lo acordado. El tiempo de la importación depende del proveedor y del transporte; pide por escrito los rangos estimados y su vigencia.</p>
+                                    </div>
+                                </li>
+                                <li class="vnt-ruta__step">
+                                    <span class="vnt-ruta__num">05</span>
+                                    <div class="vnt-ruta__body">
+                                        <h3>Logística internacional</h3>
+                                        <p>Traslado interno en China, salida del puerto, flete marítimo y seguro si se contrata. Cada tramo tiene costos y responsables que deben figurar en la cotización.</p>
+                                    </div>
+                                </li>
+                                <li class="vnt-ruta__step">
+                                    <span class="vnt-ruta__num">06</span>
+                                    <div class="vnt-ruta__body">
+                                        <h3>Importación y despacho en Bolivia</h3>
+                                        <p>Documentos, tributos y trámites de ingreso. El importador, quién hace el despacho y quién paga cada tributo se definen antes de iniciar; no se improvisan al llegar la carga.</p>
+                                    </div>
+                                </li>
+                                <li class="vnt-ruta__step">
+                                    <span class="vnt-ruta__num">07</span>
+                                    <div class="vnt-ruta__body">
+                                        <h3>Llegada y entrega</h3>
+                                        <p>El vehículo llega a Santa Cruz de la Sierra. Antes de pagar el saldo, confirma por escrito dónde y cómo se entrega, qué documentación recibes y qué revisión se hace al llegar.</p>
+                                    </div>
+                                </li>
+                            </ol>
+                            <p class="vnt-doc-note">Los plazos y las tarifas cambian con el proveedor, el tipo de cambio, el flete y los tributos. Pide que cada estimación tenga fecha y vigencia.</p>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section vnt-doc-section--soft" id="vnt-costos" aria-labelledby="vnt-costos-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Costos y alcance</p>
+                            <h2 id="vnt-costos-t">Qué preguntar antes de pagar</h2>
+                            <p class="vnt-doc-intro">Una cotización clara separa lo que incluye de lo que no. Estas cuatro listas sirven para revisar cualquier propuesta.</p>
+                            <div class="vnt-check-grid">
+                                <div class="vnt-check">
+                                    <h3>Costos que debes pedir desglosados</h3>
+                                    <ul>
+                                        <li>Valor del vehículo y equipamiento</li>
+                                        <li>Transporte interno en China, flete y seguro</li>
+                                        <li>Tributos de importación: arancel, IVA y otros</li>
+                                        <li>Puerto, almacenaje y manipulaciones</li>
+                                        <li>Gestión, documentación y trámites</li>
+                                        <li>Transporte hasta Santa Cruz de la Sierra y preparación para la entrega</li>
+                                        <li>Tipo de cambio aplicado y fecha</li>
+                                    </ul>
+                                    <p class="vnt-check__note">Pide cada línea por separado: un total sin desglose no se puede comparar.</p>
+                                </div>
+                                <div class="vnt-check">
+                                    <h3>Qué no está incluido</h3>
+                                    <p class="vnt-check__lead">Lo que no aparece en la cotización no está incluido. Pregunta expresamente por:</p>
+                                    <ul>
+                                        <li>Seguro del vehículo durante el tránsito y cobertura frente a daños</li>
+                                        <li>Sobrecostos por demoras en puerto o almacenaje</li>
+                                        <li>Accesorios, equipamiento adicional y personalizaciones</li>
+                                        <li>Placas, trámites de titularidad y seguro de uso particular</li>
+                                        <li>Transporte fuera de Santa Cruz de la Sierra</li>
+                                        <li>Mantenimiento, repuestos y reparaciones</li>
+                                    </ul>
+                                </div>
+                                <div class="vnt-check">
+                                    <h3>Vigencia y cambios</h3>
+                                    <ul>
+                                        <li>Fecha de emisión y hasta cuándo vale el precio</li>
+                                        <li>Qué ocurre si cambia el tipo de cambio o el flete</li>
+                                        <li>Cuándo y cómo se puede ajustar el precio</li>
+                                        <li>Qué pasa si el proveedor cambia la versión o el equipamiento</li>
+                                    </ul>
+                                    <p class="vnt-check__note">Una estimación sin vigencia no sirve para decidir.</p>
+                                </div>
+                                <div class="vnt-check">
+                                    <h3>Responsabilidades a confirmar</h3>
+                                    <p class="vnt-check__lead">Antes de pagar debe quedar por escrito quién asume cada riesgo:</p>
+                                    <ul>
+                                        <li>Quién compra al proveedor y a nombre de quién</li>
+                                        <li>Quién es el importador y quién paga cada tributo</li>
+                                        <li>Quién contrata el seguro y qué cubre</li>
+                                        <li>Quién responde por daños, pérdida o demora durante el tránsito</li>
+                                        <li>Quién recibe y revisa el vehículo al llegar</li>
+                                        <li>Qué documentación se entrega y a nombre de quién</li>
+                                        <li>Qué ocurre si el proveedor no cumple lo ofrecido</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section" id="vnt-preguntas" aria-labelledby="vnt-preguntas-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Preguntas frecuentes</p>
+                            <h2 id="vnt-preguntas-t">Lo que conviene saber</h2>
+                            <div class="vnt-faq">
+                                <details class="vnt-faq__item">
+                                    <summary>¿Cuánto cuesta importar un vehículo?</summary>
+                                    <p>Depende del vehículo, del flete, del tipo de cambio y de los tributos, y cambia con cada caso. Pide una cotización desglosada, con vigencia y con las exclusiones por escrito.</p>
+                                </details>
+                                <details class="vnt-faq__item">
+                                    <summary>¿Cuánto tarda la importación?</summary>
+                                    <p>Depende del proveedor, la ruta, el flete y el despacho en Bolivia. Si recibes una estimación, pide que conste por escrito; no es una fecha garantizada.</p>
+                                </details>
+                                <details class="vnt-faq__item">
+                                    <summary>¿Hay vehículos en exhibición o stock inmediato?</summary>
+                                    <p>Trabajamos bajo pedido: cada vehículo se busca según tu uso y tu presupuesto. Antes de comprar recibes la información que el proveedor puede confirmar; pregunta qué se puede verificar y déjalo por escrito.</p>
+                                </details>
+                                <details class="vnt-faq__item">
+                                    <summary>¿Qué garantía, taller y repuestos tendré?</summary>
+                                    <p>Dependen de lo que se acuerde por escrito con el proveedor y de lo que incluya la cotización. No des por hecho un taller ni una garantía local si no están en el documento; pregúntalo antes de pagar.</p>
+                                </details>
+                                <details class="vnt-faq__item">
+                                    <summary>¿Puedo pagar en cuotas o con financiamiento?</summary>
+                                    <p>Consulta si hay opciones de financiamiento para tu pedido. Antes de comprometerte, pide por escrito los montos, las fechas de pago y cualquier cargo adicional.</p>
+                                </details>
+                                <details class="vnt-faq__item">
+                                    <summary>¿Puedo ver o probar el vehículo antes de pagar?</summary>
+                                    <p>Al importarse bajo pedido, pregunta qué se puede verificar antes de pagar: información del proveedor, fotos o revisión a distancia. Deja por escrito qué condiciones de revisión se aplican al llegar.</p>
+                                </details>
+                                <details class="vnt-faq__item">
+                                    <summary>¿La entrega es en mi ciudad?</summary>
+                                    <p>Antes de cotizar, confirma por escrito el lugar y la forma de entrega y qué documentos recibes. Si estás fuera de Santa Cruz de la Sierra, pregunta el alcance y el costo.</p>
+                                </details>
+                                <details class="vnt-faq__item">
+                                    <summary>¿Qué marcas o modelos ofrecen?</summary>
+                                    <p>Primero definimos contigo el uso, los recorridos y el presupuesto, y con eso buscamos opciones en el mercado chino. Si ya tienes un modelo en mente, coméntalo en la asesoría.</p>
+                                </details>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section vnt-doc-section--soft" id="vnt-quienes-somos" aria-labelledby="vnt-quienes-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Quiénes somos</p>
+                            <h2 id="vnt-quienes-t">VANTERAS MOTORS</h2>
+                            <div class="vnt-about">
+                                <div class="vnt-about__text">
+                                    <p>Importamos bajo pedido vehículos de origen chino para Santa Cruz de la Sierra.</p>
+                                    <p>Trabajamos bajo pedido: primero entendemos tu uso y tus recorridos, y después buscamos el vehículo que encaja. Acompañamos la gestión integral —compra, logística, importación y llegada—, con los costos y las responsabilidades por escrito antes de pagar.</p>
+                                    <p>Trabajamos con city cars, sedanes y SUV bajo pedido, según tu uso y tu presupuesto.</p>
+                                </div>
+                                <dl class="vnt-about__facts">
+                                    <div t-if="vnt_addr">
+                                        <dt>Dónde estamos</dt>
+                                        <dd><address class="vnt-about__addr"><t t-out="vnt_addr"/></address></dd>
+                                    </div>
+                                    <div t-if="vnt_wa or vnt_tel or vnt_email">
+                                        <dt>Contacto</dt>
+                                        <dd>
+                                            <ul class="vnt-about__contact">
+                                                <li t-if="vnt_wa"><a t-att-href="'https://wa.me/' + vnt_wa" target="_blank" rel="noopener noreferrer">WhatsApp <t t-out="vnt_phone"/></a></li>
+                                                <li t-if="vnt_tel"><a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a></li>
+                                                <li t-if="vnt_email"><a t-att-href="'mailto:' + vnt_email"><t t-out="vnt_email"/></a></li>
+                                            </ul>
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt>Zona de atención</dt>
+                                        <dd>Santa Cruz de la Sierra, Bolivia</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-cta" aria-labelledby="vnt-importa-cta-t">
+                        <div class="vnt-doc-cta__inner">
+                            <p class="vnt-eyebrow">Siguiente paso</p>
+                            <h2 id="vnt-importa-cta-t">Te orientamos antes de cotizar.</h2>
+                            <p class="vnt-doc-cta__text">Cuéntanos qué uso le das al vehículo, cuánto recorres y dónde podrías cargarlo. Con eso podemos orientarte entre eléctrico, híbrido o enchufable y decirte qué revisar antes de cotizar.</p>
+                            <div class="vnt-actions">
+                                <a class="vnt-btn vnt-btn--primary" href="/#vnt-contacto">Quiero asesoría<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                                <a class="vnt-btn vnt-btn--ghost" href="/electrico-o-hibrido">¿Eléctrico o híbrido?<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                            </div>
+                            <p class="vnt-contact-hint" t-if="vnt_tel">
+                                <span>Asesoría por WhatsApp · </span>
+                                <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                            </p>
+                        </div>
+                    </section>
+
+                    <footer class="vnt-foot" id="vnt-doc-foot">
+                        <div class="vnt-foot__inner">
+                            <div class="vnt-foot__grid">
+                                <div class="vnt-foot__brand">
+                                    <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                                        <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                                    </a>
+                                    <p class="vnt-foot__tag">Importación bajo pedido de vehículos de origen chino.</p>
+                                </div>
+                                <div class="vnt-foot__col vnt-foot__col--contact">
+                                    <h2>Contacto</h2>
+                                    <ul class="vnt-foot__list" t-if="vnt_wa or vnt_tel">
+                                        <li t-if="vnt_wa">
+                                            <span>WhatsApp</span>
+                                            <a t-att-href="'https://wa.me/' + vnt_wa" target="_blank" rel="noopener noreferrer"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                        <li t-if="vnt_tel">
+                                            <span>Teléfono</span>
+                                            <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                    </ul>
+                                    <ul class="vnt-foot__list" t-if="vnt_email or vnt_addr">
+                                        <li t-if="vnt_email">
+                                            <span>Correo</span>
+                                            <a t-att-href="'mailto:' + vnt_email"><t t-out="vnt_email"/></a>
+                                        </li>
+                                        <li t-if="vnt_addr">
+                                            <span>Dirección</span>
+                                            <address class="vnt-foot__addr"><t t-out="vnt_addr"/></address>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="vnt-foot__base">
+                                <span>VANTERAS Motors · Santa Cruz de la Sierra</span>
+                                <span>Aviso de privacidad · pendiente de aprobación.</span>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            </t>
+        </template>
+
+        <record id="como_importamos_page_record" model="website.page">
+            <field name="url">/como-importamos</field>
+            <field name="view_id" ref="como_importamos_page"/>
+            <field name="is_published" eval="True"/>
+            <field name="website_indexed" eval="False"/>
+            <field name="header_visible" eval="False"/>
+            <field name="footer_visible" eval="False"/>
+            <field name="website_meta_title">Cómo importamos tu vehículo · Vanteras Motors</field>
+            <field name="website_meta_description">Proceso de importación bajo pedido de China a Santa Cruz de la Sierra: pasos, costos a preguntar, exclusiones, vigencia, responsabilidades, preguntas frecuentes y quiénes somos.</field>
         </record>
     </data>
 </odoo>
