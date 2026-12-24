@@ -275,6 +275,43 @@ class TestWebsiteVanteras(HttpCase):
         # Sin foto configurada se sirve el marcador de posición de Odoo.
         self.assertIn("/web/static/img/placeholder.png", content)
 
+    def test_address_ignores_trailing_period_and_comma(self):
+        """Regresión: calle/clave con punto final no deben producir «.,» al unir
+        los campos. Solo se recorta el punto/coma final de cada parte; el punto
+        interno (p. ej. «Av.») se conserva y no se modifica res.company."""
+        self._without_hero_image()
+        self.company.write(
+            {
+                "street": "Av. Ficticia 1, Barrio Prueba.",
+                "street2": "Calle 2 #999.",
+                "city": "Ciudad Ficticia",
+            }
+        )
+        parts = [
+            p.strip().rstrip(".,")
+            for p in [
+                self.company.street,
+                self.company.street2,
+                self.company.city,
+                self.company.state_id.name,
+                self.company.country_id.name,
+            ]
+            if p
+        ]
+        expected = ", ".join([p for p in parts if p])
+        self.assertIn("Av. Ficticia 1, Barrio Prueba, Calle 2 #999", expected)
+        document = lxml_html.fromstring(self._render_page())
+        addresses = document.xpath(
+            "//address[contains(concat(' ', normalize-space(@class), ' '), ' vnt-foot__addr ')]"
+        )
+        self.assertEqual(len(addresses), 1, "Falta la dirección del pie de portada")
+        rendered = " ".join(addresses[0].text_content().split())
+        self.assertNotIn(".,", rendered)
+        self.assertEqual(rendered, expected)
+        # Los valores originales de la compañía no se alteran.
+        self.assertEqual(self.company.street, "Av. Ficticia 1, Barrio Prueba.")
+        self.assertEqual(self.company.street2, "Calle 2 #999.")
+
     def test_page_renders_without_contact_data(self):
         """Sin teléfono, correo ni dirección la página renderiza sin enlaces vacíos."""
         self._without_hero_image()

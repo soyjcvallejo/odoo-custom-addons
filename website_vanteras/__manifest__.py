@@ -1,8 +1,8 @@
 # Part of website_vanteras. See LICENSE file for full copyright and licensing details.
 {
     "name": "Vanteras Motors · Portada",
-    "summary": "Portada editable de Vanteras Motors en /vanteras con estilos propios",
-    "version": "20.0.1.0.0",
+    "summary": "Portada editable en /vanteras y páginas de guía e importación con estilos propios",
+    "version": "20.0.1.1.1",
     "category": "Website/Website",
     "author": "Open Support",
     "website": "https://www.opensupport.com.bo",
