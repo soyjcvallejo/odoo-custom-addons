@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_product_vehicle_brand_user,product.vehicle.brand user,product.vehicle.brand,base.group_user,r,
+access_product_vehicle_brand_manager,product.vehicle.brand manager,product.vehicle.brand,product.group_product_manager,crud,
+access_product_vehicle_model_user,product.vehicle.model user,product.vehicle.model,base.group_user,r,
+access_product_vehicle_model_manager,product.vehicle.model manager,product.vehicle.model,product.group_product_manager,crud,
