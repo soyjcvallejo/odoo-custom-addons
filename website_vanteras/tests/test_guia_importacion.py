@@ -247,10 +247,11 @@ class TestWebsiteVanterasGuiaImportacion(HttpCase):
                         src.startswith(("http://", "https://")),
                         "Script externo no permitido: %s" % src,
                     )
-        # La portada no enlaza todavía estas páginas y ningún menú las incluye.
+        # La portada ya enlaza ambas páginas desde su navegación; siguen sin
+        # indexar y ningún menú nativo del sitio las incluye.
         home = self._get("/")
-        self.assertNotIn(GUIDE_URL, home)
-        self.assertNotIn(PROCESS_URL, home)
+        self.assertIn(GUIDE_URL, home)
+        self.assertIn(PROCESS_URL, home)
         menus = self.env["website.menu"].search(
             [("page_id", "in", [guide.id, process.id])]
         )

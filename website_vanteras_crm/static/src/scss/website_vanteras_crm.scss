@@ -1,0 +1,191 @@
+// Vanteras Motors · formulario /asesoria (C7)
+// Estilos acotados a .vnt-asesoria; reutiliza variables de .vnt-page--doc.
+// Sin peticiones externas, sin fuentes remotas y sin ocultar controles nativos.
+
+.vnt-page--doc .vnt-asesoria {
+    .container.vnt-asesoria__inner {
+        width: auto;
+        max-width: 1180px;
+        padding: 0;
+    }
+
+    h2 {
+        margin-top: 12px;
+    }
+
+    .vnt-asesoria__form {
+        margin-top: 24px;
+        max-width: 760px;
+    }
+
+    .s_website_form_label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--vnt-ink);
+        font-size: 14.5px;
+        font-weight: 600;
+    }
+
+    .s_website_form_mark {
+        color: var(--vnt-green-ink);
+        font-weight: 700;
+    }
+
+    .s_website_form_input {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 12px;
+        border: 1px solid #8E8C88;
+        border-radius: 2px;
+        background: #FFFFFF;
+        color: var(--vnt-ink);
+        font-family: var(--vnt-font);
+        font-size: 16px;
+        line-height: 1.4;
+        box-shadow: none;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    textarea.s_website_form_input {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .s_website_form_input::placeholder {
+        color: #6B6E72;
+        opacity: 1;
+    }
+
+    .s_website_form_input:hover {
+        border-color: #5F6266;
+    }
+
+    .s_website_form_input:focus,
+    .s_website_form_input:focus-visible {
+        border-color: var(--vnt-green-ink);
+        outline: 2px solid var(--vnt-green-ink);
+        outline-offset: 2px;
+        box-shadow: none;
+    }
+
+    .s_website_form_input[aria-invalid="true"],
+    .s_website_form_field.o_has_error .s_website_form_input,
+    .s_website_form_input.is-invalid {
+        border-color: #B42318;
+        outline-color: #B42318;
+    }
+
+    .vnt-asesoria__help {
+        margin: -4px 0 16px;
+        color: #4A4D51;
+        font-size: 13.5px;
+        line-height: 1.45;
+    }
+
+    .vnt-asesoria__form .s_website_form_custom .s_website_form_label_content::after {
+        content: " (opcional)";
+        color: #4A4D51;
+        font-size: 12.5px;
+        font-weight: 400;
+    }
+
+    .s_website_form_custom_error {
+        display: block;
+        margin-top: 6px;
+        color: #B42318;
+        font-size: 13.5px;
+        line-height: 1.4;
+    }
+
+    #s_website_form_result {
+        display: inline-block;
+        max-width: 100%;
+        margin: 0 12px 10px 0;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    #s_website_form_result:empty {
+        display: none;
+    }
+
+    #s_website_form_result.text-danger {
+        color: #B42318 !important;
+    }
+
+    .s_website_form_submit {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .s_website_form_send.vnt-btn {
+        min-height: 52px;
+        padding: 12px 22px;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .s_website_form_send[aria-disabled="true"],
+    .s_website_form_send.vnt-is-sending {
+        opacity: .65;
+        cursor: wait;
+        pointer-events: none;
+    }
+
+    .s_website_form_end_message {
+        margin-top: 22px;
+        max-width: 760px;
+        padding: 18px 20px;
+        border-left: 4px solid var(--vnt-green);
+        background: #FFFFFF;
+        color: var(--vnt-ink);
+    }
+
+    .s_website_form_end_message:focus,
+    .s_website_form_end_message:focus-visible {
+        outline: 2px solid var(--vnt-green-ink);
+        outline-offset: 2px;
+    }
+
+    .vnt-asesoria__ok-title {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .vnt-asesoria__ok-text {
+        margin-top: 4px;
+        color: #3F4246;
+        font-size: 15px;
+    }
+
+    .vnt-asesoria__privacy {
+        margin-top: 22px;
+        max-width: 760px;
+        padding-top: 14px;
+        border-top: 1px solid var(--vnt-line-light);
+        color: #4A4D51;
+        font-size: 13.5px;
+        line-height: 1.5;
+    }
+
+    .vnt-asesoria__privacy strong {
+        color: var(--vnt-ink);
+    }
+}
+
+@media (min-width: 900px) {
+    .vnt-page--doc .vnt-asesoria {
+        .vnt-asesoria__form {
+            margin-top: 32px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vnt-page--doc .vnt-asesoria .s_website_form_input {
+        transition: none;
+    }
+}

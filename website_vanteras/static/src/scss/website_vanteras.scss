@@ -98,7 +98,8 @@ body:has(.vnt-page) a.o_skip_to_content:focus-visible {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
+        flex-wrap: wrap;
+        gap: 4px 16px;
         padding: 20px var(--vnt-pad) 14px;
     }
 
@@ -134,6 +135,42 @@ body:has(.vnt-page) a.o_skip_to_content:focus-visible {
         text-transform: uppercase;
         color: var(--vnt-silver);
         white-space: nowrap;
+    }
+
+    /* Navegación de la portada. Solo enlaces nativos: sin JS. En móvil y
+       tableta va en una segunda fila para no chocar con el logo ni con la
+       etiqueta «Imagen conceptual»; desde 900 px comparte la fila. */
+    .vnt-nav {
+        flex: 1 0 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 16px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: .01em;
+    }
+
+    .vnt-nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 0;
+        color: var(--vnt-white);
+        text-decoration: none;
+        border-bottom: 2px solid transparent;
+        transition: border-color .2s ease;
+    }
+
+    .vnt-nav a:hover {
+        border-bottom-color: var(--vnt-green);
+    }
+
+    /* Sobre la fotografía, el anillo blanco del foco se lee mejor que el verde. */
+    .vnt-head .vnt-brand:focus-visible,
+    .vnt-nav a:focus-visible {
+        outline: 2px solid var(--vnt-white);
+        outline-offset: 2px;
     }
 
     .vnt-head--over {
@@ -582,6 +619,14 @@ body:has(.vnt-page) a.o_skip_to_content:focus-visible {
     }
 }
 
+/* A 360 px los tres enlaces de la portada caben en una sola fila con una
+   letra algo menor; el resto de medidas no cambia. */
+@media (max-width: 374px) {
+    .vnt-page .vnt-nav {
+        font-size: 12.5px;
+    }
+}
+
 /* ---------- Adaptación a escritorio ---------- */
 @media (min-width: 640px) {
     .vnt-page {
@@ -606,7 +651,16 @@ body:has(.vnt-page) a.o_skip_to_content:focus-visible {
         }
 
         .vnt-head__place {
-            display: block;
+            display: none;
+        }
+
+        /* La navegación queda dentro del panel grafito, junto al logo, para
+           no competir con la fotografía; la ubicación sigue a la derecha. */
+        .vnt-nav {
+            flex: 0 1 auto;
+            margin-left: 4px;
+            gap: 0 24px;
+            font-size: 14px;
         }
 
         .vnt-brand {
@@ -774,6 +828,11 @@ body:has(.vnt-page) a.o_skip_to_content:focus-visible {
 
 @media (min-width: 1100px) {
     .vnt-page {
+        .vnt-head__place {
+            display: block;
+            margin-left: auto;
+        }
+
         .vnt-hero h1 {
             font-size: 4.45rem;
         }
