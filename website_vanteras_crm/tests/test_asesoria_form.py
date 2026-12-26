@@ -478,6 +478,16 @@ class TestVanterasAsesoriaForm(HttpCase):
             console.error('C7: el formulario no se ocultó con el éxito nativo tardío');
             return;
         }
+        // El vigía tardío del JS limpia el estado incierto en su siguiente
+        // tick (150 ms): se espera la limpieza con un límite breve y explícito.
+        const successCleared = await waitFor(
+            () => form.dataset.vntUncertain !== '1',
+            2000
+        );
+        if (!successCleared) {
+            console.error('C7: la marca de estado incierto no se limpió tras el éxito tardío');
+            return;
+        }
         if (form.dataset.vntUncertain === '1') {
             console.error('C7: la marca de estado incierto permaneció tras el éxito');
             return;
@@ -583,6 +593,16 @@ class TestVanterasAsesoriaForm(HttpCase):
         }
         if (endVisible()) {
             console.error('C7: se mostró éxito falso tras el error nativo tardío');
+            return;
+        }
+        // Igual que en el éxito tardío: la limpieza la hace el vigía en su
+        // siguiente tick; se aguarda de forma acotada antes de comprobarla.
+        const errorCleared = await waitFor(
+            () => form.dataset.vntUncertain !== '1',
+            2000
+        );
+        if (!errorCleared) {
+            console.error('C7: la marca de estado incierto no se limpió tras el error tardío');
             return;
         }
         if (form.dataset.vntUncertain === '1') {
