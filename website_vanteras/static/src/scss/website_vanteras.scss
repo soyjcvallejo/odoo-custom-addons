@@ -1769,3 +1769,248 @@ body:has(.vnt-page--doc),
         }
     }
 }
+
+/* ---------- Costo de uso (C10) ---------- */
+#vnt-costo-uso {
+    scroll-margin-top: 16px;
+}
+
+.vnt-cost-link {
+    color: var(--vnt-green-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1.5px;
+}
+
+.vnt-cost-link:hover {
+    color: var(--vnt-ink);
+}
+
+.vnt-cost-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 22px;
+}
+
+.vnt-cost-card {
+    background: #FFFFFF;
+    border: 1px solid var(--vnt-line-light);
+    border-top: 3px solid var(--vnt-green);
+    padding: 18px 18px 20px;
+}
+
+.vnt-cost-card h3,
+.vnt-cost-formula h3,
+.vnt-cost-subtitle {
+    font-size: 1.12rem;
+    line-height: 1.25;
+}
+
+.vnt-cost-card p {
+    margin-top: 8px;
+    color: #3F4246;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.vnt-cost-list {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.vnt-cost-list li {
+    position: relative;
+    padding-left: 16px;
+    color: #3F4246;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.vnt-cost-list li + li {
+    margin-top: 8px;
+}
+
+.vnt-cost-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .62em;
+    width: 6px;
+    height: 6px;
+    background: var(--vnt-green);
+    transform: skewX(-18deg);
+}
+
+.vnt-cost-formula {
+    margin-top: 22px;
+    padding: 18px;
+    background: #EFEDE9;
+    border-left: 3px solid var(--vnt-green);
+}
+
+.vnt-cost-formula p {
+    margin-top: 8px;
+    color: #2F3236;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.vnt-cost-formula code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .92em;
+    color: var(--vnt-ink);
+    background: #FFFFFF;
+    padding: 2px 5px;
+    border-radius: 2px;
+    overflow-wrap: anywhere;
+}
+
+.vnt-cost-subtitle {
+    margin-top: 30px;
+}
+
+.vnt-cost-intro {
+    margin-top: 8px;
+    max-width: 64ch;
+    color: #3F4246;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.vnt-cost-sheet {
+    margin-top: 16px;
+}
+
+.vnt-cost-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.vnt-cost-table thead th {
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--vnt-green);
+    background: #EFEDE9;
+    color: #2F3236;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.vnt-cost-table tbody th {
+    width: 44%;
+    padding: 12px;
+    border-top: 1px solid var(--vnt-line-light);
+    color: #2F3236;
+    font-weight: 600;
+    text-align: left;
+    vertical-align: top;
+}
+
+.vnt-cost-table tbody td {
+    height: 2.9em;
+    padding: 12px;
+    border-top: 1px solid var(--vnt-line-light);
+    border-left: 1px solid var(--vnt-line-light);
+    vertical-align: top;
+}
+
+.vnt-cost-close {
+    margin-top: 24px;
+    max-width: 72ch;
+    color: #2F3236;
+    font-size: 15.5px;
+    line-height: 1.55;
+}
+
+#vnt-costo-uso .vnt-actions {
+    margin-top: 22px;
+}
+
+@media (max-width: 639.98px) {
+    .vnt-page--doc .vnt-cost-table,
+    .vnt-page--doc .vnt-cost-table tbody,
+    .vnt-page--doc .vnt-cost-table tr,
+    .vnt-page--doc .vnt-cost-table th,
+    .vnt-page--doc .vnt-cost-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .vnt-page--doc .vnt-cost-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .vnt-page--doc .vnt-cost-table tr {
+        padding: 12px 0 14px;
+        border-top: 1px solid var(--vnt-line-light);
+    }
+
+    .vnt-page--doc .vnt-cost-table tbody th {
+        width: auto;
+        padding: 0 0 8px;
+        border-top: 0;
+        font-size: 15px;
+        line-height: 1.4;
+    }
+
+    .vnt-page--doc .vnt-cost-table tbody td {
+        display: grid;
+        grid-template-columns: minmax(5.5rem, 34%) 1fr;
+        gap: 8px;
+        height: auto;
+        min-height: 2.4em;
+        padding: 6px 0;
+        border: 0;
+        border-bottom: 1px dashed #D8D6D2;
+    }
+
+    .vnt-page--doc .vnt-cost-table tbody td::before {
+        content: attr(data-label);
+        padding-top: 2px;
+        color: var(--vnt-green-ink);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+}
+
+@media (min-width: 900px) {
+    .vnt-page--doc {
+        .vnt-cost-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 30px;
+        }
+
+        .vnt-cost-formula {
+            padding: 22px 24px;
+        }
+
+        .vnt-cost-subtitle {
+            margin-top: 38px;
+        }
+
+        #vnt-costo-uso .vnt-actions {
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        #vnt-costo-uso .vnt-actions .vnt-btn {
+            flex: 0 0 auto;
+        }
+    }
+}

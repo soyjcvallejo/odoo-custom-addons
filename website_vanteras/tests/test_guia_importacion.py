@@ -9,7 +9,10 @@ enlaces desde la portada y edición web real (editar → guardar → recargar) e
 la guía. Datos de contacto ficticios dentro de la transacción de prueba.
 """
 
+import importlib.util
 import json
+import os
+import re
 
 from lxml import html as lxml_html
 
@@ -457,3 +460,135 @@ class TestWebsiteVanterasGuiaImportacion(HttpCase):
             )),
             3,
         )
+
+    def test_guide_cost_of_use_section(self):
+        """C10: sección breve de costo de uso, editable y sin formulario ni JS.
+
+        Ancla, orden entre «Pregúntate esto primero» y el CTA, enlaces al
+        apartado de importación existente, unidades kWh/100 km y L/100 km,
+        suma del híbrido enchufable sobre la misma distancia, ficha A/B vacía
+        y ausencia de cifras o promesas.
+        """
+        self._pages()
+        document = self._doc(GUIDE_URL)
+        main = self._main(document)
+        self.assertIsNotNone(main, "La guía debe tener un único contenedor .vnt-page--doc")
+        self.assertIn("oe_structure", main.get("class", "").split())
+        self.assertIn('id="vnt-costo-uso"', self.guide_view.arch)
+        sections = main.xpath("./section[@id='vnt-costo-uso']")
+        self.assertEqual(len(sections), 1, "Debe existir una única sección #vnt-costo-uso")
+        section = sections[0]
+        classes = section.get("class", "").split()
+        self.assertIn("vnt-doc-section", classes)
+        self.assertNotIn("vnt-doc-section--soft", classes)
+        self.assertEqual(section.get("aria-labelledby"), "vnt-costo-uso-t")
+        title = section.xpath("./div/h2[@id='vnt-costo-uso-t']")
+        self.assertEqual(len(title), 1)
+        self.assertEqual(
+            self._text(title[0]),
+            "El costo de uso se compara con el mismo recorrido",
+        )
+        # Orden editorial: después de decidir y antes del CTA.
+        order = []
+        for node in main.xpath("./section"):
+            node_classes = node.get("class", "").split()
+            if node.get("id"):
+                order.append(node.get("id"))
+            elif "vnt-doc-cta" in node_classes:
+                order.append("vnt-doc-cta")
+        self.assertLess(order.index("vnt-guia-decidir"), order.index("vnt-costo-uso"))
+        self.assertLess(order.index("vnt-costo-uso"), order.index("vnt-doc-cta"))
+        # Enlaces al apartado de importación existente y a la asesoría.
+        hrefs = section.xpath(".//a/@href")
+        self.assertIn("/como-importamos#vnt-costos", hrefs)
+        self.assertIn("/#vnt-contacto", hrefs)
+        process = self._doc(PROCESS_URL)
+        self.assertEqual(process.xpath("//*[@id='vnt-costos']/@id"), ["vnt-costos"])
+        # Sin formulario, campos editables ni JavaScript.
+        self.assertFalse(
+            section.xpath(".//form | .//input | .//select | .//textarea | .//script | .//button"),
+            "La ficha no debe tener formulario ni JS",
+        )
+        self.assertFalse(section.xpath(".//*[@onclick or @onchange or @onsubmit]"))
+        # Contenido: unidades correctas, suma sin duplicar y sin cifras ni promesas.
+        text = " ".join(section.text_content().split())
+        self.assertIn("kWh/100 km", text)
+        self.assertIn("L/100 km", text)
+        self.assertIn("Híbrido enchufable", text)
+        self.assertIn("sobre la misma distancia", text)
+        self.assertIn("suma los resultados", text)
+        self.assertIn("No sumes dos veces la distancia", text)
+        lowered = text.lower()
+        for promise in (
+            "se paga solo",
+            "siempre sale más barato",
+            "cero mantenimiento",
+            "ahorro asegurado",
+            "reventa asegurada",
+        ):
+            self.assertNotIn(promise, lowered)
+        self.assertNotIn("%", text)
+        self.assertNotIn("$", text)
+        self.assertEqual(set(re.findall(r"\d+(?:[.,]\d+)?", text)), {"100"})
+        # Ficha A/B semántica, vacía y sin datos inventados.
+        headers = [
+            " ".join(th.text_content().split())
+            for th in section.xpath(".//table//th[@scope='col']")
+        ]
+        self.assertEqual(headers, ["Concepto", "Vehículo A", "Vehículo B"])
+        rows = section.xpath(".//table//tbody/tr")
+        self.assertGreaterEqual(len(rows), 14)
+        labels = [
+            " ".join(row.xpath("./th[@scope='row']")[0].text_content().split())
+            for row in rows
+        ]
+        for concept in (
+            "Periodo",
+            "Distancia del periodo",
+            "Electricidad: consumo en kWh/100 km",
+            "Combustible: consumo en L/100 km",
+            "Mantenimiento del periodo",
+            "Total de costos recurrentes del periodo",
+            "Reventa estimada",
+        ):
+            self.assertTrue(
+                any(concept in label for label in labels),
+                "Falta el concepto «%s» en la ficha" % concept,
+            )
+        for row in rows:
+            self.assertEqual(len(row.xpath("./th[@scope='row']")), 1)
+            self.assertEqual(len(row.xpath("./td")), 2)
+        for cell in section.xpath(".//table//tbody/td"):
+            self.assertEqual(" ".join(cell.text_content().split()), "")
+
+    def test_cost_of_use_migration_is_selective_idempotent_and_reversible(self):
+        """Migración C10: inserta antes del CTA, conserva el resto y es reversible."""
+        path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "migrations",
+            "20.0.1.3.0",
+            "post-costo-uso.py",
+        )
+        spec = importlib.util.spec_from_file_location("vnt_post_costo_uso", path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+
+        original = (
+            "<div>\n"
+            "  <p>Edición del cliente que debe conservarse.</p>\n"
+            "  <t t-foreach=\"x in items\" t-as=\"x\">…</t>\n"
+            + migration.ANCHOR
+            + "\n"
+            "    <p>CTA original</p>\n"
+            "</section>\n"
+        )
+        migrated = migration._insert_section(original)
+        self.assertIsNotNone(migrated)
+        self.assertEqual(migrated.count('id="vnt-costo-uso"'), 1)
+        self.assertIn("Edición del cliente que debe conservarse.", migrated)
+        self.assertIn(migration.ANCHOR, migrated)
+        self.assertIsNone(migration._insert_section(migrated), "Debe ser idempotente")
+        self.assertEqual(migration._remove_section(migrated), original)
+        self.assertIsNone(migration._insert_section("<div>sin ancla</div>"))
+        self.assertIsNone(migration._insert_section(migration.ANCHOR * 2))
+        self.assertIsNone(migration._remove_section("<div>sin sección</div>"))
