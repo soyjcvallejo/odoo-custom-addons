@@ -2,14 +2,69 @@
 
 from urllib.parse import urlencode
 
+from werkzeug.exceptions import NotFound
+
 from odoo.fields import Domain
+from odoo.http import request, route
 
 from odoo.addons.website_sale.controllers.main import WebsiteSale
+from odoo.addons.website_sale.controllers.website import Website as WebsiteSaleWebsite
 
-from ..models.website import is_vanteras_catalog_price_order
+from ..models.website import (
+    VANTERAS_CATALOG_FILTER_PARAMS,
+    VANTERAS_CATALOG_TECHNOLOGY_LABELS,
+    is_vanteras_catalog_price_order,
+)
+
+
+class WebsiteVanterasCatalogWebsite(WebsiteSaleWebsite):
+    def _get_search_order(self, order):
+        """Ignore monetary sorting in global search on quote-only websites."""
+        website = self.env.website
+        if (
+            website
+            and website.vanteras_catalog_group_by_model
+            and is_vanteras_catalog_price_order(order)
+        ):
+            order = None
+        return super()._get_search_order(order)
+
+    @route()
+    def autocomplete(
+        self,
+        search_type=None,
+        term=None,
+        order=None,
+        offset=0,
+        limit=5,
+        max_nb_chars=999,
+        options=None,
+    ):
+        """Drop internal price bounds and price sort from quote-only search."""
+        website = self.env.website
+        if website and website.vanteras_catalog_group_by_model:
+            options = dict(options or {})
+            options.pop("min_price", None)
+            options.pop("max_price", None)
+        return super().autocomplete(
+            search_type, term, order, offset, limit, max_nb_chars, options
+        )
 
 
 class WebsiteSaleVanterasCatalog(WebsiteSale):
+    @route()
+    def product(self, product, pricelist=None, **kwargs):
+        """Return 404 for hidden technologies on native direct product routes.
+
+        The native product route does not use ``sale_product_domain()``. The
+        check is done before ``super()`` so anonymous and portal requests get
+        the native 404 even when the product is published and saleable. Internal
+        users keep the native editor preview.
+        """
+        if self.env.website._vanteras_catalog_is_technology_hidden(product):
+            raise NotFound()
+        return super().product(product, pricelist=pricelist, **kwargs)
+
     def _get_search_order(self, post):
         """Ignore monetary ordering on the opt-in catalogue website."""
         website = self.env.website
@@ -18,6 +73,89 @@ class WebsiteSaleVanterasCatalog(WebsiteSale):
             if is_vanteras_catalog_price_order(order):
                 post["order"] = website._vanteras_catalog_default_sort()
         return super()._get_search_order(post)
+
+    @route()
+    def shop(
+        self,
+        page=0,
+        category=None,
+        search="",
+        min_price=0.0,
+        max_price=0.0,
+        tags="",
+        on_sale=None,
+        in_stock=None,
+        **post,
+    ):
+        """Sanitize vf_* before native keep() and pager use the post dict."""
+        website = self.env.website
+        self._vanteras_filter_cache = {}
+        self._vanteras_current_category = None
+        self._vanteras_current_tags = None
+        if website.vanteras_catalog_filters:
+            validated_category = self._validate_and_get_category(category)
+            attribute_value_params = self._get_attribute_value_params(post)
+            if not attribute_value_params:
+                attribute_values = request.httprequest.args.getlist(
+                    "attribute_values"
+                )
+                if attribute_values:
+                    attribute_value_params = dict([
+                        pair.split("-")
+                        for pair in attribute_values
+                        if pair and pair.count("-") == 1
+                    ])
+            attribute_value_dict = self._get_attribute_value_dict(
+                attribute_value_params
+            )
+            tag_ids = self._vanteras_catalog_tag_ids(website, tags)
+            raw_params = {
+                param: post.get(param)
+                for param in VANTERAS_CATALOG_FILTER_PARAMS
+            }
+            _options, active = self._vanteras_catalog_filter_state(
+                website,
+                validated_category,
+                search or "",
+                attribute_value_dict,
+                raw_params,
+                tags=tag_ids,
+            )
+            self._vanteras_current_category = validated_category
+            self._vanteras_current_tags = tag_ids
+            for param in VANTERAS_CATALOG_FILTER_PARAMS:
+                if param in active:
+                    post[param] = active[param]
+                else:
+                    post.pop(param, None)
+        return super().shop(
+            page=page,
+            category=category,
+            search=search,
+            min_price=min_price,
+            max_price=max_price,
+            tags=tags,
+            on_sale=on_sale,
+            in_stock=in_stock,
+            **post,
+        )
+
+    def _vanteras_catalog_tag_ids(self, website, tags):
+        """Return native product.tag ids from a slug string, set or list."""
+        if not tags or not website.is_view_active(
+            "website_sale.filter_products_tags"
+        ):
+            return None
+        if isinstance(tags, str):
+            unslug = self.env["ir.http"]._unslug
+            return {
+                tag_id
+                for tag in tags.split(",")
+                if (tag_id := unslug(tag)[1])
+            } or None
+        if isinstance(tags, (set, list, tuple)):
+            return {int(tag) for tag in tags if tag} or None
+        return None
 
     def _get_search_options(
         self,
@@ -29,11 +167,31 @@ class WebsiteSaleVanterasCatalog(WebsiteSale):
         conversion_rate=1,
         **post,
     ):
-        """Drop internal list_price bounds from the opt-in catalogue search."""
+        """Drop internal list_price bounds and apply vf_* filters on opt-in."""
         website = self.env.website
         if website.vanteras_catalog_group_by_model:
             min_price = 0.0
             max_price = 0.0
+        if website.vanteras_catalog_filters:
+            _options, active = self._vanteras_catalog_filter_state(
+                website,
+                category,
+                post.get("search") or "",
+                attribute_value_dict,
+                {
+                    param: post.get(param)
+                    for param in VANTERAS_CATALOG_FILTER_PARAMS
+                },
+                tags=self._vanteras_catalog_tag_ids(website, tags),
+            )
+            if active:
+                filter_domain = website._vanteras_catalog_filter_domain(active)
+                native_extra_domain = post.get("extra_domain")
+                post["extra_domain"] = (
+                    Domain.AND([native_extra_domain, filter_domain])
+                    if native_extra_domain
+                    else filter_domain
+                )
         return super()._get_search_options(
             category=category,
             attribute_value_dict=attribute_value_dict,
@@ -43,6 +201,66 @@ class WebsiteSaleVanterasCatalog(WebsiteSale):
             conversion_rate=conversion_rate,
             **post,
         )
+
+    def _vanteras_catalog_filter_base_templates(
+        self, website, category, search, attribute_value_dict, tags=None
+    ):
+        """Return visible templates used to validate filter options (no sudo)."""
+        base_domain = self._get_shop_domain(
+            search or "",
+            category,
+            attribute_value_dict or {},
+            tags=tags,
+        )
+        if not (category or search):
+            base_domain = Domain.AND([
+                base_domain,
+                Domain.OR([
+                    Domain("public_categ_ids", "=", False),
+                    Domain(
+                        "public_categ_ids",
+                        "any!",
+                        Domain("not_in_shop", "=", False),
+                    ),
+                ]),
+            ])
+        return self.env["product.template"].search(base_domain)
+
+    def _vanteras_catalog_filter_state(
+        self, website, category, search, attribute_value_dict, raw_params,
+        tags=None,
+    ):
+        """Compute dependent options and active params for this request."""
+        cache = getattr(self, "_vanteras_filter_cache", None)
+        raw_key = tuple(sorted(
+            (key, str(value))
+            for key, value in raw_params.items()
+            if value not in (None, False, "")
+        ))
+        attribute_key = tuple(sorted(
+            (str(key), str(value))
+            for key, value in (attribute_value_dict or {}).items()
+        ))
+        cache_key = (
+            website.id,
+            category.id if category else 0,
+            search or "",
+            attribute_key,
+            tuple(sorted(tags or ())),
+            raw_key,
+        )
+        if cache is not None and cache_key in cache:
+            return cache[cache_key]
+        templates = self._vanteras_catalog_filter_base_templates(
+            website, category, search, attribute_value_dict, tags=tags
+        )
+        options, active = website._vanteras_catalog_filter_state_from_templates(
+            templates, raw_params, category=category
+        )
+        result = (options, active)
+        if cache is not None:
+            cache[cache_key] = result
+        return result
 
     def _shop_get_query_url_kwargs(
         self,
@@ -55,14 +273,14 @@ class WebsiteSaleVanterasCatalog(WebsiteSale):
         in_stock=None,
         **kwargs,
     ):
-        """Never propagate internal price bounds or price sorts in shop URLs."""
+        """Never propagate internal price bounds, price sorts or invalid vf_*."""
         website = self.env.website
         if website.vanteras_catalog_group_by_model:
             min_price = 0
             max_price = 0
             if is_vanteras_catalog_price_order(order):
                 order = None
-        return super()._shop_get_query_url_kwargs(
+        result = super()._shop_get_query_url_kwargs(
             search,
             min_price,
             max_price,
@@ -72,6 +290,77 @@ class WebsiteSaleVanterasCatalog(WebsiteSale):
             in_stock=in_stock,
             **kwargs,
         )
+        if website.vanteras_catalog_filters:
+            attribute_value_params = self._get_attribute_value_params(kwargs)
+            if not attribute_value_params:
+                attribute_value_params = request.session.get(
+                    "attribute_value_params", {}
+                )
+            _options, active = self._vanteras_catalog_filter_state(
+                website,
+                getattr(self, "_vanteras_current_category", None),
+                search or "",
+                self._get_attribute_value_dict(attribute_value_params),
+                {
+                    param: kwargs.get(param)
+                    for param in VANTERAS_CATALOG_FILTER_PARAMS
+                },
+                tags=self._vanteras_catalog_tag_ids(
+                    website,
+                    tags or getattr(self, "_vanteras_current_tags", None),
+                ),
+            )
+            if active:
+                result.update(active)
+        return result
+
+    def _get_shop_filter_reset_params(self):
+        """Clear vf_* filters with the native reset link on opt-in websites."""
+        reset_attribute_value_params, reset_filters = (
+            super()._get_shop_filter_reset_params()
+        )
+        if self.env.website.vanteras_catalog_filters:
+            reset_filters = {
+                **reset_filters,
+                **{param: 0 for param in VANTERAS_CATALOG_FILTER_PARAMS},
+            }
+        return reset_attribute_value_params, reset_filters
+
+    def _get_additional_shop_values(self, values, **post):
+        """Expose the filter section contract without rendering UI yet."""
+        result = super()._get_additional_shop_values(values, **post)
+        website = self.env.website
+        if website.vanteras_catalog_filters:
+            values_tags = values.get("tags")
+            if values_tags is not None:
+                tag_ids = self._vanteras_catalog_tag_ids(website, values_tags)
+            else:
+                tag_ids = self._vanteras_catalog_tag_ids(
+                    website, post.get("tags")
+                )
+            options, active = self._vanteras_catalog_filter_state(
+                website,
+                values.get("category"),
+                post.get("search") or "",
+                values.get("attrib_values") or {},
+                {
+                    param: post.get(param)
+                    for param in VANTERAS_CATALOG_FILTER_PARAMS
+                },
+                tags=tag_ids,
+            )
+            result["vanteras_shop_filters"] = (
+                website._vanteras_catalog_filter_sections(options, active)
+            )
+        else:
+            result["vanteras_shop_filters"] = {
+                "enabled": False,
+                "active": {},
+                "has_active": False,
+                "has_visible_sections": False,
+                "sections": [],
+            }
+        return result
 
     def _shop_lookup_products(self, options, post, search, website):
         """Group shop results by vehicle model before facets and pagination.
@@ -227,7 +516,10 @@ class WebsiteSaleVanterasCatalog(WebsiteSale):
     def _get_vehicle_specs(self, template):
         """Structured specs of the current version, skipping unknown values."""
         specs = []
-        technology = self._selection_value(template, "vehicle_technology")
+        technology_key = template.vehicle_technology
+        technology = VANTERAS_CATALOG_TECHNOLOGY_LABELS.get(technology_key)
+        if not technology and technology_key:
+            technology = self._selection_value(template, "vehicle_technology")
         if technology:
             specs.append({
                 "key": "technology",

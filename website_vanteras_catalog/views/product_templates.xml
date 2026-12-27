@@ -99,4 +99,187 @@
             <attribute name="t-value">website._vanteras_catalog_default_sort()</attribute>
         </xpath>
     </template>
+
+    <template id="shop_filter_options" name="Vanteras shop filter options">
+        <ul class="list-unstyled mb-0 o_vanteras_filter_options">
+            <t
+                t-set="_vnt_all_params"
+                t-value="{section['param']: 0, 'vf_range': 0} if section['key'] == 'cycle' else {section['param']: 0}"
+            />
+            <li class="o_vanteras_filter_option">
+                <a
+                    t-att-href="keep(**_vnt_all_params)"
+                    t-attf-class="o_vanteras_filter_link d-block py-2 px-2 text-decoration-none {{'fw-semibold text-decoration-underline' if not section['has_active'] else ''}}"
+                    t-att-data-vf-param="section['param']"
+                    data-vf-value="all"
+                    data-vf-default="1"
+                    t-att-aria-current="'true' if not section['has_active'] else False"
+                >
+                    <t t-out="section['all_label']"/>
+                </a>
+            </li>
+            <li
+                t-foreach="section['options']"
+                t-as="option"
+                class="o_vanteras_filter_option"
+            >
+                <t
+                    t-set="_vnt_option_params"
+                    t-value="({section['param']: (0 if option['active'] else option['value']), 'vf_range': 0} if section['key'] == 'cycle' else {section['param']: (0 if option['active'] else option['value'])})"
+                />
+                <a
+                    t-att-href="keep(**_vnt_option_params)"
+                    t-attf-class="o_vanteras_filter_link d-block py-2 px-2 text-decoration-none {{'fw-semibold text-decoration-underline' if option['active'] else ''}}"
+                    t-att-data-vf-param="section['param']"
+                    t-att-data-vf-value="option['value']"
+                    t-att-aria-current="'true' if option['active'] else False"
+                >
+                    <t t-out="option['label']"/>
+                </a>
+            </li>
+        </ul>
+    </template>
+
+    <template id="shop_filters" name="Vanteras shop filters">
+        <t
+            t-if="vanteras_shop_filters and vanteras_shop_filters.get('enabled') and vanteras_shop_filters.get('has_visible_sections')"
+        >
+            <nav
+                t-attf-class="o_vanteras_shop_filters {{'px-4 py-3' if isMobile else 'mb-3'}}"
+                t-att-data-vf-mobile="'true' if isMobile else 'false'"
+                aria-label="Filtros del catálogo"
+            >
+                <div t-if="isMobile" class="accordion accordion-flush d-flex flex-column">
+                    <t t-foreach="vanteras_shop_filters['sections']" t-as="section">
+                        <t
+                            t-set="_vnt_expand"
+                            t-value="section['has_active'] or default_expand_filter_sections"
+                        />
+                        <div
+                            class="accordion-item o_vanteras_filter_section"
+                            t-att-data-vf-section="section['key']"
+                        >
+                            <h2
+                                class="accordion-header mb-0"
+                                t-attf-id="o_vanteras_filter_header_#{section['key']}"
+                            >
+                                <button
+                                    t-attf-class="o_wsale_offcanvas_title accordion-button rounded-0 bg-transparent shadow-none #{'' if _vnt_expand else 'collapsed'}"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    t-attf-data-bs-target="#o_vanteras_filter_body_#{section['key']}"
+                                    t-att-aria-expanded="'true' if _vnt_expand else 'false'"
+                                    t-attf-aria-controls="o_vanteras_filter_body_#{section['key']}"
+                                >
+                                    <b t-out="section['label']"/>
+                                </button>
+                            </h2>
+                            <div
+                                t-attf-id="o_vanteras_filter_body_#{section['key']}"
+                                t-attf-class="accordion-collapse collapse #{'show' if _vnt_expand else ''}"
+                                t-attf-aria-labelledby="o_vanteras_filter_header_#{section['key']}"
+                            >
+                                <div class="accordion-body pt-0">
+                                    <t t-call="website_vanteras_catalog.shop_filter_options"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+                <div t-else="" class="d-flex flex-column">
+                    <t t-foreach="vanteras_shop_filters['sections']" t-as="section">
+                        <div
+                            class="o_vanteras_filter_section mb-3"
+                            t-att-data-vf-section="section['key']"
+                        >
+                            <h3 class="h6 mb-2" t-out="section['label']"/>
+                            <t t-call="website_vanteras_catalog.shop_filter_options"/>
+                        </div>
+                    </t>
+                </div>
+                <a
+                    t-if="vanteras_shop_filters.get('has_active')"
+                    t-att-href="keep(**reset_filters)"
+                    t-attf-class="o_vanteras_filter_clear btn btn-link btn-sm px-2 py-2 #{'mt-2' if not isMobile else 'mt-1'}"
+                    data-vf-clear="true"
+                >Limpiar filtros</a>
+            </nav>
+        </t>
+    </template>
+
+    <template id="shop_filters_products" inherit_id="website_sale.products">
+        <xpath expr="//t[@t-set='hasLeftColumn']" position="attributes">
+            <attribute name="t-value">
+                (opt_wsale_categories and categories)
+                or (opt_wsale_attributes and (attributes or all_tags or opt_wsale_filter_price))
+                or show_price_filter
+                or show_on_sale_filter
+                or show_in_stock_filter
+                or (vanteras_shop_filters and vanteras_shop_filters.get('has_visible_sections'))
+            </attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='wsale_has_filters_btn']" position="attributes">
+            <attribute name="t-value">
+                opt_wsale_categories or opt_wsale_attributes or opt_wsale_attributes_top
+                or (vanteras_shop_filters and vanteras_shop_filters.get('has_visible_sections'))
+            </attribute>
+        </xpath>
+        <xpath
+            expr="//aside[@id='products_grid_before']//t[@t-set='has_active_filters']"
+            position="attributes"
+        >
+            <attribute name="t-value">
+                (
+                    attrib_values
+                    or tags
+                    or (show_on_sale_filter and on_sale_active)
+                    or (show_in_stock_filter and in_stock_active)
+                    or (show_price_filter and isFilteringByPrice)
+                    or (vanteras_shop_filters and vanteras_shop_filters.get('active'))
+                )
+            </attribute>
+        </xpath>
+        <xpath
+            expr="//header[@id='o_wsale_products_header']//button[@data-bs-target='#o_wsale_offcanvas']//span[@t-if]"
+            position="attributes"
+        >
+            <attribute name="t-if">isFilteringByPrice or attrib_set or tags or (vanteras_shop_filters and vanteras_shop_filters.get('active'))</attribute>
+        </xpath>
+        <xpath
+            expr="//div[contains(@t-attf-class, 'products_attributes_filters')]"
+            position="inside"
+        >
+            <t t-call="website_vanteras_catalog.shop_filters" isMobile="False"/>
+        </xpath>
+    </template>
+
+    <template id="shop_filters_offcanvas" inherit_id="website_sale.o_wsale_offcanvas">
+        <xpath expr="//div[@id='o_wsale_offcanvas_content']" position="inside">
+            <t t-call="website_vanteras_catalog.shop_filters" isMobile="True"/>
+        </xpath>
+        <xpath
+            expr="//div[contains(@class, 'offcanvas-body')]//t[@t-set='has_active_filters']"
+            position="attributes"
+        >
+            <attribute name="t-value">
+                (
+                    attrib_values
+                    or tags
+                    or (show_on_sale_filter and on_sale_active)
+                    or (show_in_stock_filter and in_stock_active)
+                    or isFilteringByPrice
+                    or (vanteras_shop_filters and vanteras_shop_filters.get('active'))
+                )
+            </attribute>
+        </xpath>
+    </template>
+
+    <template id="shop_filters_floating_bar" inherit_id="website_sale.floating_bar">
+        <xpath
+            expr="//button[@data-bs-target='#o_wsale_offcanvas']//span[@t-if]"
+            position="attributes"
+        >
+            <attribute name="t-if">isFilteringByPrice or attrib_set or tags or (vanteras_shop_filters and vanteras_shop_filters.get('active'))</attribute>
+        </xpath>
+    </template>
 </odoo>

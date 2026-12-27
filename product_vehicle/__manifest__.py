@@ -2,7 +2,7 @@
 {
     "name": "Product Vehicle",
     "summary": "Vehicle brand and model taxonomy for the product catalog",
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.2.0",
     "category": "Sales/Products",
     "author": "Open Support",
     "website": "https://www.opensupport.com.bo",

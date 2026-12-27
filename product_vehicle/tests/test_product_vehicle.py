@@ -335,6 +335,7 @@ class TestProductVehicle(TransactionCase):
         view = self.env.ref("product_vehicle.product_template_form_view_vehicle")
         arch = str(view.arch_db)
         for field_name in (
+            "vehicle_brand_name",
             "vehicle_version",
             "vehicle_technology",
             "vehicle_body_type",
@@ -347,8 +348,104 @@ class TestProductVehicle(TransactionCase):
             "vehicle_range_known",
             "vehicle_range_cycle",
             "vehicle_range_source",
+            "vehicle_passengers",
+            "vehicle_passengers_known",
         ):
             self.assertIn(field_name, arch)
+
+    def test_vehicle_brand_name_is_stored_related_and_follows_brand_rename(self):
+        template = self.Template.create(
+            {
+                "name": "Vehículo con marca renombrable de prueba",
+                "vehicle_model_id": self.model.id,
+            }
+        )
+        self.assertEqual(template.vehicle_brand_name, self.brand.name)
+        self.brand.write({"name": "Marca de prueba A renombrada"})
+        template.invalidate_recordset(["vehicle_brand_name"])
+        self.assertEqual(
+            template.vehicle_brand_name, "Marca de prueba A renombrada"
+        )
+        template.write({"vehicle_model_id": False})
+        self.assertFalse(template.vehicle_brand_name)
+
+    def test_product_without_vehicle_has_no_brand_name_nor_passengers(self):
+        template = self.Template.create(
+            {"name": "Producto común sin vehículo de prueba"}
+        )
+        self.assertFalse(template.vehicle_brand_name)
+        self.assertFalse(template.vehicle_passengers_known)
+        self.assertFalse(template.vehicle_passengers)
+
+    def test_vehicle_brand_name_is_readable_without_opening_brand_acl(self):
+        template = self.Template.create(
+            {
+                "name": "Vehículo publicado con marca de prueba",
+                "vehicle_model_id": self.model.id,
+                "sale_ok": True,
+                "is_published": True,
+            }
+        )
+        portal = new_test_user(
+            self.env,
+            login="pv_portal_brand_name_test",
+            groups="base.group_portal",
+        )
+        public = self.env.ref("base.public_user")
+        self.assertEqual(
+            template.with_user(portal).vehicle_brand_name, self.brand.name
+        )
+        self.assertEqual(
+            template.with_user(public).vehicle_brand_name, self.brand.name
+        )
+        with self.assertRaises(AccessError):
+            self.brand.with_user(portal).read(["name"])
+        with self.assertRaises(AccessError):
+            self.brand.with_user(public).read(["name"])
+        field = self.Template._fields["vehicle_brand_name"]
+        self.assertTrue(
+            self.Template.with_user(portal).has_field_access(field, "read")
+        )
+        self.assertTrue(
+            self.Template.with_user(public).has_field_access(field, "read")
+        )
+
+    def test_vehicle_passengers_are_optional_and_never_inferred(self):
+        template = self.Template.create(
+            {
+                "name": "Vehículo sin pasajeros declarados de prueba",
+                "vehicle_model_id": self.model.id,
+                "vehicle_technology": "bev",
+                "vehicle_body_type": "SUV familiar",
+                "vehicle_body_style": "suv",
+            }
+        )
+        self.assertFalse(template.vehicle_passengers_known)
+        self.assertEqual(template.vehicle_passengers, 0)
+        with_passengers = self.Template.create(
+            {
+                "name": "Vehículo con pasajeros declarados de prueba",
+                "vehicle_model_id": self.model.id,
+                "vehicle_passengers": 5,
+                "vehicle_passengers_known": True,
+            }
+        )
+        self.assertTrue(with_passengers.vehicle_passengers_known)
+        self.assertEqual(with_passengers.vehicle_passengers, 5)
+
+    def test_known_vehicle_passengers_must_be_positive(self):
+        for invalid in (0, -1):
+            with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"):
+                with self.env.cr.savepoint():
+                    self.Template.create(
+                        {
+                            "name": f"Pasajeros inválidos {invalid} de prueba",
+                            "vehicle_model_id": self.model.id,
+                            "vehicle_passengers": invalid,
+                            "vehicle_passengers_known": True,
+                        }
+                    )
+                    self.env.flush_all()
 
     def test_management_views_exist(self):
         brand_action = self.env.ref("product_vehicle.product_vehicle_brand_action")
