@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.website.vanteras.crm</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='website_info_settings']" position="after">
+                <block
+                    id="vanteras_crm_policy_settings_block"
+                    title="Formularios web de CRM"
+                    invisible="not website_id"
+                >
+                    <setting
+                        id="vanteras_crm_form_policy_setting"
+                        string="Recepción de formularios web de CRM"
+                        help="Controla solo la recepción pública de crm.lead por /website/form en el sitio seleccionado en «Website», arriba. «Nativo» conserva el comportamiento de Odoo y no afecta a otros sitios; «Bloquear» rechaza todo envío web de crm.lead en este sitio; «Solo con /asesoria publicada» solo lo admite si la página /asesoria está publicada. No cambia ir.model.website_form_access (global), ni el alta manual de leads, ni otros formularios o rutas de autenticación."
+                    >
+                        <field
+                            name="vanteras_crm_form_policy"
+                            widget="radio"
+                            options="{'horizontal': true}"
+                        />
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -105,6 +105,10 @@ class TestVanterasAsesoriaForm(HttpCase):
         cls.website.write({
             "crm_default_team_id": cls.team.id,
             "crm_default_user_id": cls.default_user.id,
+            # Esta suite comprueba el comportamiento nativo de validación y
+            # envío de /asesoria; la política por sitio se prueba aparte y se
+            # revierte al terminar la clase (cursor transaccional).
+            "vanteras_crm_form_policy": "native",
         })
         cls.lead_model = cls.env["crm.lead"].sudo()
         cls.medium_website = cls.env.ref("utm.utm_medium_website")
