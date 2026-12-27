@@ -2,7 +2,7 @@
 {
     "name": "Vanteras Motors · Asesoría a CRM",
     "summary": "Página editable /asesoria con formulario nativo hacia crm.lead, en borrador y no indexada",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "category": "Website/Website",
     "author": "Open Support",
     "website": "https://www.opensupport.com.bo",
@@ -10,6 +10,7 @@
     "depends": ["website_vanteras", "website_crm"],
     "data": [
         "views/website_asesoria_templates.xml",
+        "views/res_config_settings_views.xml",
     ],
     "assets": {
         "web.assets_frontend": [
