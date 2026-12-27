@@ -33,9 +33,13 @@
                             <span class="vnt-head__place">Santa Cruz de la Sierra · Bolivia</span>
                         </header>
 
-                        <div class="vnt-hero__media">
+                        <div class="vnt-hero__media" t-att-data-vnt-video-src="'/vanteras/hero-video' if website.vanteras_hero_video_available else None">
                             <span class="vnt-media-tag">Imagen conceptual</span>
                             <img t-att-src="vnt_hero_src" t-att-alt="vnt_hero_alt" loading="eager" fetchpriority="high"/>
+                            <t t-if="website.vanteras_hero_video_available">
+                                <video id="vnt-hero-video" class="vnt-hero__video" autoplay="" muted="" loop="" playsinline="" preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture="" disableremoteplayback="" data-src="/vanteras/hero-video"></video>
+                                <button type="button" class="vnt-hero__video-toggle" aria-controls="vnt-hero-video" aria-label="Reproducir vídeo de fondo" hidden="hidden">Reproducir vídeo</button>
+                            </t>
                         </div>
 
                         <svg class="vnt-hero__edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -143,6 +147,7 @@
                 <xpath expr="//field[@name='logo']" position="after">
                     <field name="vanteras_hero_image" widget="image" class="oe_avatar w-auto float-start"/>
                     <field name="vanteras_hero_image_alt"/>
+                    <field name="vanteras_hero_video"/>
                 </xpath>
             </field>
         </record>

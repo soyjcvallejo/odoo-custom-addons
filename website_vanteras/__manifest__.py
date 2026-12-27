@@ -2,7 +2,7 @@
 {
     "name": "Vanteras Motors · Portada",
     "summary": "Portada editable en /vanteras y páginas de guía e importación con estilos propios",
-    "version": "20.0.1.5.0",
+    "version": "20.0.1.7.0",
     "category": "Website/Website",
     "author": "Open Support",
     "website": "https://www.opensupport.com.bo",
@@ -13,6 +13,7 @@
     ],
     "assets": {
         "web.assets_frontend": [
+            "website_vanteras/static/src/js/hero_video.js",
             "website_vanteras/static/src/scss/website_vanteras.scss",
         ],
     },

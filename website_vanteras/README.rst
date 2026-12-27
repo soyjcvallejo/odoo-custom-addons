@@ -95,7 +95,66 @@ copias de sitio), idioma por idioma, con verificación reversible e idempotencia
 las ediciones ajenas a la cabecera se conservan y los idiomas personalizados,
 ambiguos o no textuales se omiten y registran. La migración no escribe
 respaldos; antes de aplicarla en una base existente conviene guardar fuera de
-Git las vistas afectadas. La versión del módulo es ``20.0.1.5.0``.
+Git las vistas afectadas.
+
+Vídeo de fondo opcional (bloque 4)
+==================================
+
+La portada admite un vídeo de fondo propio por sitio, opcional y desactivado
+por defecto, editable únicamente por el administrador en *Sitio web →
+Configuración* (campo binario ``website.vanteras_hero_video``, restringido a
+``base.group_system`` y junto a la foto de portada). La portada pública usa la
+bandera calculada ``website.vanteras_hero_video_available``, que solo consulta
+la existencia del adjunto sin exponer el binario.
+
+- **Respaldo**: la fotografía actual (``vanteras_hero_image``) permanece en la
+  portada como respaldo si no hay vídeo o si la carga o reproducción falla.
+- **Recurso local y acotado**: el vídeo se sirve en el propio dominio por la
+  ruta propia del sitio actual ``/vanteras/hero-video``, resuelta por el
+  ``Host`` de la petición, sin id de sitio ni parámetro libre de adjunto. Solo
+  se sirve el adjunto exacto del campo ``vanteras_hero_video`` del sitio
+  actual; la ruta genérica ``/web/content`` (y ``/web/image``) queda bloqueada
+  para este campo incluso para administradores, y los adjuntos privados siguen
+  protegidos. El adjunto se transmite como stream desde el filestore, sin
+  materializar los bytes completos en cada visita, y admite peticiones
+  parciales (``Range``) con respuesta ``206`` para la reproducción móvil. El
+  ``Content-Type`` es ``video/mp4``.
+- **Validación de formato y tamaño**: antes de materializar un binario grande
+  se limita el tamaño a 25 MB (comprobando base64 antes de decodificarlo). Se
+  valida el contenedor ISO BMFF y que exista una pista de vídeo (``hdlr``
+  ``vide``); se rechazan HTML, PDF, audio, AVIF/HEIF, QuickTime y falsos
+  ``ftyp``. El único formato admitido es MP4 con pista de vídeo.
+- **Reproducción**: HTML5 ``<video muted loop playsinline preload="none">`` con
+  una sola URL, sin pista de audio y sin ``<source>`` múltiples. El recurso no
+  se descarga en el HTML inicial: un ``Interaction`` de Odoo lo carga y
+  reproduce automáticamente cuando corresponde; una fuente única evita
+  descargas duplicadas entre escritorio y móvil. Las peticiones ``Range`` de
+  una misma fuente no cuentan como recursos distintos.
+- **Accesibilidad y preferencias**: botón nativo accesible para pausar y
+  reanudar con teclado mediante etiqueta dinámica (``aria-label`` y texto
+  «Pausar/Reproducir vídeo»), sin ``aria-pressed`` redundante. Con
+  ``prefers-reduced-motion: reduce`` o ahorro de datos
+  (``navigator.connection.saveData`` o ``slow-2g``/``2g``) no se descarga ni
+  reproduce automáticamente; la persona puede iniciarlo con el botón.
+- **Formato y fixture de pruebas**: MP4 H.264 sin audio, en bucle y con
+  ``faststart``. El módulo no incluye ningún archivo de vídeo ni binario de
+  ejemplo; las pruebas embeben un clip sintético mínimo reproducible y no
+  requieren ``ffmpeg``. La validación, los permisos, la ruta y las migraciones
+  se cubren con pruebas independientes del reproductor.
+- **Límite**: no se sustituye el vídeo por una estrategia adaptativa ni se
+  genera una versión móvil/escritorio distinta; si el navegador o la red
+  bloquean la reproducción, queda la imagen. El vídeo se sirve desde Odoo (o
+  el proxy delante de Odoo) y no se añade caché CDN en esta etapa.
+
+La migración ``migrations/20.0.1.6.0/post-hero-video.py`` aplica el bloque de
+vídeo a las vistas ``website_vanteras.vanteras_page`` ya instaladas y la
+``migrations/20.0.1.7.0/post-hero-video-route.py`` actualiza las vistas que ya
+tenían el bloque de 20.0.1.6.0 a la ruta propia del sitio y la bandera pública,
+ambas de forma literal, selectiva, reversible e idempotente por idioma,
+conservando el resto de ediciones y ``noupdate``. Solo procesan objetos JSONB
+por idioma y omiten los ``arch_db`` escalares sin escribir. Tampoco crean
+respaldos: la copia privada de las vistas debe tomarse antes. La versión del
+módulo es ``20.0.1.7.0``.
 
 
 Contacto y marca
@@ -176,6 +235,19 @@ superposiciones, con enlaces enfocables por teclado y reglas
 ``:focus-visible``. Las pruebas simulan y restauran dentro de la transacción la
 configuración nativa del sitio (homepage, dominio, logo, teléfono, dirección,
 idioma, rewrite y acceso a tienda) sin alterar la configuración persistente.
+El vídeo de fondo se cubre en ``tests/test_hero_video.py``: campo opcional por
+sitio restringido a administrador y formulario de administración, ausencia de
+vídeo por defecto independiente del vídeo persistente, imagen como respaldo,
+atributos silenciosos y locales, ruta propia ``/vanteras/hero-video`` con
+``Range`` (206), bloqueo de la URL genérica y de adjuntos privados, aislamiento
+entre sitios (Host B→A), respuesta sin materializar bytes completos, validación
+de MP4 con pista de vídeo y rechazo de HTML/PDF/audio/AVIF/falsos ``ftyp``,
+límite de tamaño previo, navegador real en escritorio y móvil (una sola fuente,
+pausa y reanudación sin ``aria-pressed``), fallo de reproducción,
+``prefers-reduced-motion`` y ahorro de datos (``saveData``, ``slow-2g``, ``2g``)
+sin descarga automática, edición web que conserva el vídeo y migraciones
+selectivas, idempotentes y reversibles probadas con SQL real transaccional y
+JSONB por idioma.
 
 Mantenimiento
 =============
@@ -185,9 +257,17 @@ Mantenimiento
   afectar otras páginas.
 - Plantilla y páginas: ``views/website_vanteras_templates.xml``.
 - Migraciones de vistas editables: ``migrations/<versión>/post-*.py``; la
-  navegación integrada corresponde a ``20.0.1.5.0/post-nav-pages.py``.
-- Campos de imagen: ``models/website.py``.
-- Sin controladores ni JavaScript propios.
+  navegación integrada corresponde a ``20.0.1.5.0/post-nav-pages.py`` y el
+  vídeo de portada a ``20.0.1.6.0/post-hero-video.py`` y
+  ``20.0.1.7.0/post-hero-video-route.py``.
+- Campos de imagen y vídeo: ``models/website.py``; bloqueo de la ruta genérica
+  del vídeo: ``models/ir_binary.py``.
+- Interacción del vídeo: ``static/src/js/hero_video.js`` (registrada en
+  ``public.interactions``); ruta propia del sitio actual:
+  ``controllers/hero_video.py``; estilos del vídeo y del botón en el SCSS del
+  módulo.
+- Sin CDN ni ruta de adjuntos arbitraria: la única ruta propia del vídeo es
+  ``/vanteras/hero-video``.
 
 Licencia
 ========
