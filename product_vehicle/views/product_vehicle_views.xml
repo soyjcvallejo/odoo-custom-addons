@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="product_vehicle_brand_view_form" model="ir.ui.view">
+        <field name="name">product.vehicle.brand.form</field>
+        <field name="model">product.vehicle.brand</field>
+        <field name="arch" type="xml">
+            <form string="Vehicle Brand">
+                <sheet>
+                    <group>
+                        <field name="name" />
+                        <field name="active" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="product_vehicle_brand_view_list" model="ir.ui.view">
+        <field name="name">product.vehicle.brand.list</field>
+        <field name="model">product.vehicle.brand</field>
+        <field name="arch" type="xml">
+            <list string="Vehicle Brands">
+                <field name="name" />
+                <field name="active" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="product_vehicle_brand_view_search" model="ir.ui.view">
+        <field name="name">product.vehicle.brand.search</field>
+        <field name="model">product.vehicle.brand</field>
+        <field name="arch" type="xml">
+            <search string="Vehicle Brands">
+                <field name="name" />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record id="product_vehicle_brand_action" model="ir.actions.act_window">
+        <field name="name">Vehicle Brands</field>
+        <field name="res_model">product.vehicle.brand</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="product_vehicle_model_view_form" model="ir.ui.view">
+        <field name="name">product.vehicle.model.form</field>
+        <field name="model">product.vehicle.model</field>
+        <field name="arch" type="xml">
+            <form string="Vehicle Model">
+                <sheet>
+                    <group>
+                        <field name="name" />
+                        <field name="brand_id" />
+                        <field name="active" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="product_vehicle_model_view_list" model="ir.ui.view">
+        <field name="name">product.vehicle.model.list</field>
+        <field name="model">product.vehicle.model</field>
+        <field name="arch" type="xml">
+            <list string="Vehicle Models">
+                <field name="brand_id" />
+                <field name="name" />
+                <field name="active" optional="show" />
+            </list>
+        </field>
+    </record>
+
+    <record id="product_vehicle_model_view_search" model="ir.ui.view">
+        <field name="name">product.vehicle.model.search</field>
+        <field name="model">product.vehicle.model</field>
+        <field name="arch" type="xml">
+            <search string="Vehicle Models">
+                <field name="name" />
+                <field name="brand_id" />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record id="product_vehicle_model_action" model="ir.actions.act_window">
+        <field name="name">Vehicle Models</field>
+        <field name="res_model">product.vehicle.model</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="product_vehicle_menu_root"
+        name="Vehicles"
+        sequence="60"
+        groups="product.group_product_manager"
+    />
+    <menuitem
+        id="product_vehicle_brand_menu"
+        name="Brands"
+        parent="product_vehicle_menu_root"
+        action="product_vehicle_brand_action"
+        sequence="10"
+    />
+    <menuitem
+        id="product_vehicle_model_menu"
+        name="Models"
+        parent="product_vehicle_menu_root"
+        action="product_vehicle_model_action"
+        sequence="20"
+    />
+</odoo>
