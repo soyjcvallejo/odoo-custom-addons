@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.website.vanteras.catalog</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website_sale.res_config_settings_view_form"/>
+        <field name="priority" eval="25"/>
+        <field name="arch" type="xml">
+            <block id="website_payment_block" position="after">
+                <block
+                    id="vanteras_catalog_settings_block"
+                    title="Catálogo de vehículos"
+                    invisible="not website_id"
+                >
+                    <setting
+                        id="vanteras_catalog_group_by_model_setting"
+                        string="Agrupar /shop por modelo de vehículo"
+                        help="Muestra un representante por modelo de vehículo en /shop y aplica el modo catálogo solo cotización a los vehículos del sitio. Se guarda solo en el sitio seleccionado en «Website», arriba. Desactivado por defecto. No cambia la visibilidad de la tienda ni la publicación de productos."
+                    >
+                        <field name="vanteras_catalog_group_by_model"/>
+                    </setting>
+                    <setting
+                        id="vanteras_catalog_technology_visibility_setting"
+                        string="Restringir visibilidad del catálogo por tecnología"
+                        help="Muestra en /shop, ficha directa, selector de versiones, búsqueda, comparador y sitemap generado solo los vehículos publicados cuya tecnología esté marcada en «Tecnologías visibles en los filtros». Requiere «Agrupar /shop por modelo de vehículo» activo y es independiente de «Filtros estructurados del catálogo». Los vehículos sin tecnología o con una tecnología desconocida/no habilitada no se muestran; los productos que no son vehículos no se alteran. No modifica la publicación (is_published) ni impide la vista previa nativa del personal interno. Desactivado por defecto."
+                    >
+                        <field name="vanteras_catalog_technology_visibility"/>
+                    </setting>
+                    <setting
+                        id="vanteras_catalog_filters_setting"
+                        string="Filtros estructurados del catálogo"
+                        help="Activa los parámetros vf_* (marca, año, tecnología, carrocería, pasajeros, autonomía por ciclo y necesidad) y su interfaz en /shop para este sitio. Se guarda solo en el sitio seleccionado arriba. Desactivado por defecto. No publica productos: las opciones solo incluyen vehículos publicados y vendibles visibles en la tienda."
+                    >
+                        <field name="vanteras_catalog_filters"/>
+                    </setting>
+                    <setting
+                        id="vanteras_catalog_visible_technologies_setting"
+                        string="Tecnologías visibles en los filtros"
+                        help="Tecnologías que se ofrecen en el filtro de tecnología cuando los filtros están activos en este sitio y lista permitida cuando «Restringir visibilidad del catálogo por tecnología» está activo. Debe quedar al menos una seleccionada; si se desmarcan todas, el guardado se rechaza. Se guarda en el campo existente de claves separadas por comas, en orden canónico."
+                    >
+                        <div class="content-group">
+                            <div class="d-flex flex-wrap gap-3 mt8">
+                                <div class="d-flex align-items-center">
+                                    <field name="vanteras_catalog_tech_bev" class="me-1"/>
+                                    <label for="vanteras_catalog_tech_bev" class="o_light_label">BEV</label>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <field name="vanteras_catalog_tech_hev" class="me-1"/>
+                                    <label for="vanteras_catalog_tech_hev" class="o_light_label">HEV</label>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <field name="vanteras_catalog_tech_phev" class="me-1"/>
+                                    <label for="vanteras_catalog_tech_phev" class="o_light_label">PHEV</label>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <field name="vanteras_catalog_tech_erev" class="me-1"/>
+                                    <label for="vanteras_catalog_tech_erev" class="o_light_label">EREV</label>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <field name="vanteras_catalog_tech_mhev" class="me-1"/>
+                                    <label for="vanteras_catalog_tech_mhev" class="o_light_label">MHEV</label>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <field name="vanteras_catalog_tech_gasoline" class="me-1"/>
+                                    <label for="vanteras_catalog_tech_gasoline" class="o_light_label">Gasolina</label>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <field name="vanteras_catalog_tech_diesel" class="me-1"/>
+                                    <label for="vanteras_catalog_tech_diesel" class="o_light_label">Diésel</label>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <field name="vanteras_catalog_tech_hydrogen" class="me-1"/>
+                                    <label for="vanteras_catalog_tech_hydrogen" class="o_light_label">Hidrógeno</label>
+                                </div>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting
+                        id="vanteras_catalog_need_root_setting"
+                        string="Categoría raíz de necesidades"
+                        help="Categoría pública de nivel superior del sitio seleccionado (o compartida) cuyas hijas directas se ofrecen como filtro de necesidades. Solo lista categorías con «Not in Shop» desmarcado. Vacío por defecto: sin raíz no se muestra la sección de necesidades. Requiere los filtros estructurados activos. No crea ni publica categorías ni vehículos."
+                    >
+                        <field
+                            name="vanteras_catalog_need_root_id"
+                            domain="[('parent_id', '=', False), ('not_in_shop', '=', False), ('website_id', 'in', [website_id, False])]"
+                            options="{'no_create': True, 'no_open': True}"
+                            placeholder="Opcional: sin raíz no se muestra Necesidad"
+                        />
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

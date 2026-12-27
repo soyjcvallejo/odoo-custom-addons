@@ -8,6 +8,7 @@
             <xpath expr="//page[@name='general_information']//group[@name='group_general']" position="after">
                 <group name="vehicle" string="Vehicle">
                     <field name="vehicle_brand_id" />
+                    <field name="vehicle_brand_name" />
                     <field name="vehicle_model_id" />
                     <field name="vehicle_version" />
                     <field name="vehicle_year" />
@@ -22,6 +23,8 @@
                     <field name="vehicle_range_known" />
                     <field name="vehicle_range_cycle" />
                     <field name="vehicle_range_source" groups="base.group_user" />
+                    <field name="vehicle_passengers" />
+                    <field name="vehicle_passengers_known" />
                 </group>
             </xpath>
         </field>

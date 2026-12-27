@@ -32,6 +32,14 @@ class ProductTemplate(models.Model):
         index=True,
         readonly=True,
     )
+    vehicle_brand_name = fields.Char(
+        string="Commercial Brand Name",
+        related="vehicle_model_id.brand_id.name",
+        store=True,
+        readonly=True,
+        help="Public commercial brand label stored from the vehicle model. "
+        "It can be read without access to the brand taxonomy.",
+    )
     vehicle_year = fields.Integer(string="Vehicle Year")
     vehicle_version = fields.Char(string="Commercial Version")
     vehicle_technology = fields.Selection(
@@ -90,4 +98,22 @@ class ProductTemplate(models.Model):
     vehicle_range_source = fields.Char(
         string="Range Technical Source",
         groups="base.group_user",
+    )
+    vehicle_passengers = fields.Integer(
+        string="Passengers",
+        help="Declared passenger capacity. Unknown values stay empty and "
+        "are never inferred.",
+    )
+    vehicle_passengers_known = fields.Boolean(
+        string="Passengers Known",
+        help="Set only when the passenger capacity is confirmed by the "
+        "source as a positive integer. Leave it unset when the capacity is "
+        "unknown.",
+    )
+
+    _vehicle_passengers_positive = models.Constraint(
+        "CHECK(NOT vehicle_passengers_known OR "
+        "(vehicle_passengers IS NOT NULL AND vehicle_passengers > 0))",
+        "When the passenger capacity is marked as known, it must be a "
+        "positive integer.",
     )

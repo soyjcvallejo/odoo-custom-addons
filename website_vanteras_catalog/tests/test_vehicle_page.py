@@ -248,7 +248,7 @@ class TestWebsiteVanterasVehiclePage(HttpCase):
         # Las especificaciones sí se muestran aunque no haya alternativas.
         specs_section, specs = self._specs(single_response)
         self.assertIsNotNone(specs_section)
-        self.assertEqual(specs.get("technology"), "Gasoline")
+        self.assertEqual(specs.get("technology"), "Gasolina")
 
     def test_selector_respects_native_visibility_and_website_isolation(self):
         """Excluye no vendibles, archivadas, sin publicar y de otro sitio/modelo."""

@@ -27,11 +27,15 @@ It adds:
   ``display_name`` (product name and code), while ``product.vehicle.model``
   shows brand and model so the selector distinguishes homonym models.
 - Structured priority specifications on ``product.template``: technology,
-  body type label, normalized body style, battery capacity in kWh, power in kW
-  and electric range in km. Body style is a separate extensible selection so
-  the original body type label is preserved. Range cycle and internal
-  technical source are stored in separate fields and never inferred.
+  body type label, normalized body style, battery capacity in kWh, power in kW,
+  electric range in km and optional integer passenger capacity. Body style is
+  a separate extensible selection so the original body type label is
+  preserved. Range cycle and internal technical source are stored in separate
+  fields and never inferred. Passenger capacity is never inferred either.
   Known-data indicators distinguish a real zero from a missing value.
+- A stored related commercial brand name (``vehicle_brand_name``) copied from
+  the vehicle model taxonomy so the public site can show the brand label
+  without opening access to the brand model or its internal data.
 - Minimal management views and menus for brands and models, reachable from a
   ``Vehicles`` root menu for product managers.
 - Native color variants through standard Odoo product attributes
@@ -62,6 +66,11 @@ Models and fields
 
 - ``vehicle_model_id``: optional vehicle model.
 - ``vehicle_brand_id``: related stored brand taken from the vehicle model.
+- ``vehicle_brand_name``: stored related commercial brand name
+  (``vehicle_model_id.brand_id.name``). It is recomputed when the brand is
+  renamed or the product is relinked to another model, and it is empty for
+  products without a vehicle. It is readable by public and portal users
+  without granting access to ``product.vehicle.brand``.
 - ``vehicle_year``: optional model year.
 - ``vehicle_version``: optional commercial version. It does not replace
   ``name``.
@@ -84,6 +93,13 @@ Models and fields
 - ``vehicle_range_source``: internal technical source for the range value.
   Kept separate from the value and cycle. Restricted to internal users
   (``base.group_user``).
+- ``vehicle_passengers``: optional declared passenger capacity as an integer.
+  It is left empty when the source does not declare it and is never inferred
+  from the body style, technology or vehicle model.
+- ``vehicle_passengers_known``: known-data indicator for the passenger
+  capacity. When it is true, ``vehicle_passengers`` must be a positive
+  integer; a database constraint rejects zero or negative values. When it is
+  false, the capacity is treated as unknown and is not shown in filters.
 
 ``display_name``
 ----------------
@@ -102,12 +118,15 @@ product name or code.
 Known-data indicators
 ---------------------
 
-Numeric fields are floats whose default value is zero, so the module adds an
-explicit boolean indicator (``vehicle_battery_known``,
-``vehicle_power_known``, ``vehicle_range_known``) to distinguish a confirmed
-zero from an absent value. When the indicator is false, the value must be
-treated as unknown, not as zero. To publish or export a known value, require
-the indicator to be true; do not infer cycle or source.
+Numeric fields default to zero, so the module adds an explicit boolean
+indicator (``vehicle_battery_known``, ``vehicle_power_known``,
+``vehicle_range_known``, ``vehicle_passengers_known``) to distinguish a
+confirmed value from an absent one. When the indicator is false, the value
+must be treated as unknown, not as zero. To publish or export a known value,
+require the indicator to be true; do not infer cycle, source or passenger
+capacity. Passenger capacity is an integer: when
+``vehicle_passengers_known`` is true the value must be strictly positive
+(``> 0``); unknown capacity stays at zero with the indicator false.
 
 Security
 ========
@@ -119,6 +138,11 @@ Security
   and delete access to brands and models.
 - ``vehicle_range_source`` on ``product.template`` is restricted with
   ``groups="base.group_user"``: only internal users can read it.
+- No access is granted on ``product.vehicle.brand`` to public or portal
+  users. Public labels are exposed only through the stored
+  ``vehicle_brand_name`` field on ``product.template``, whose related compute
+  runs as superuser; direct reads of the brand taxonomy still raise
+  ``AccessError`` for those users.
 
 Usage
 =====
@@ -128,9 +152,12 @@ As a product manager, open ``Vehicles > Brands`` to create brands and
 ``Vehicle`` group in the ``General Information`` page lets you link the
 commercial version to a model, set its year and version and fill the priority
 specifications (technology, original body type label, normalized body style,
-battery, power, range, cycle and internal source). Set the ``* Known``
-indicators only when the corresponding value is actually known, including
-when the real value is zero.
+battery, power, range, cycle, internal source and passenger capacity). Set the
+``* Known`` indicators only when the corresponding value is actually known,
+including when the real value is zero. For passengers, a known value must be a
+positive integer; leave the indicator unset when the capacity is unknown.
+The ``Commercial Brand Name`` field is filled automatically from the vehicle
+model brand and is not edited by hand.
 
 The vehicle model selector searches both by model name and by brand name, so a
 model can be found by typing either part of its ``Brand Model`` label.
@@ -161,7 +188,10 @@ exposure to the public site.
 Tests
 =====
 
-The module includes transactional tests with synthetic data:
+The module includes transactional tests with synthetic data covering brand
+name rename propagation, products without a vehicle, public/portal read
+access to the stored brand name without brand ACL, unknown passenger data and
+the positive-when-known constraint:
 
 .. code-block:: bash
 
