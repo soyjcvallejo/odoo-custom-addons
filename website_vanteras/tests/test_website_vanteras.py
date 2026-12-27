@@ -276,8 +276,9 @@ class TestWebsiteVanteras(HttpCase):
         self.assertIn("/web/static/img/placeholder.png", content)
 
     def test_header_navigation_links(self):
-        """Cabecera de portada: logo a inicio, acceso visible a guía y proceso,
-        contacto al ancla del pie, sin JS y conservando WhatsApp y anclas."""
+        """Cabecera de portada: logo a inicio con nombre accesible, destinos
+        aprobados (guía, proceso, nosotros, contacto), WhatsApp destacado con
+        mensaje contextual, sin JS y conservando anclas y acción principal."""
         self._without_hero_image()
         self.company.write({"phone": "+591 70000000"})
         content = self._render_page()
@@ -287,10 +288,12 @@ class TestWebsiteVanteras(HttpCase):
         )
         self.assertEqual(len(headers), 1, "La portada debe tener una única cabecera .vnt-head")
         header = headers[0]
-        brand_hrefs = header.xpath(
-            "./a[contains(concat(' ', normalize-space(@class), ' '), ' vnt-brand ')]/@href"
+        brands = header.xpath(
+            "./a[contains(concat(' ', normalize-space(@class), ' '), ' vnt-brand ')]"
         )
-        self.assertEqual(brand_hrefs, ["/"])
+        self.assertEqual(len(brands), 1)
+        self.assertEqual(brands[0].get("href"), "/")
+        self.assertIn("Inicio", brands[0].get("aria-label", ""))
         navs = header.xpath(
             "./nav[contains(concat(' ', normalize-space(@class), ' '), ' vnt-nav ')]"
         )
@@ -298,16 +301,22 @@ class TestWebsiteVanteras(HttpCase):
         self.assertEqual(navs[0].get("aria-label"), "Navegación principal")
         links = [
             (" ".join(a.text_content().split()), a.get("href"))
-            for a in navs[0].xpath("./a")
+            for a in navs[0].xpath("./a[not(contains(@class, 'vnt-nav__wa'))]")
         ]
         self.assertEqual(
             links,
             [
-                ("Eléctrico o híbrido", "/electrico-o-hibrido"),
+                ("Guía de compra", "/electrico-o-hibrido"),
                 ("Cómo importamos", "/como-importamos"),
-                ("Contacto", "#vnt-contacto"),
+                ("Nosotros", "/nosotros"),
+                ("Contacto", "/contacto"),
             ],
         )
+        wa_links = navs[0].xpath("./a[contains(@class, 'vnt-nav__wa')]")
+        self.assertEqual(len(wa_links), 1)
+        self.assertTrue(wa_links[0].get("href", "").startswith(
+            "https://wa.me/59170000000?text="
+        ))
         # WhatsApp como acción principal y anclas reales del proceso y del pie.
         self.assertIn("wa.me/59170000000", content)
         self.assertEqual(document.xpath("//*[@id='vnt-importacion']/@id"), ["vnt-importacion"])

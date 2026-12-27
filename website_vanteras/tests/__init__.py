@@ -2,4 +2,6 @@
 
 from . import test_guia_importacion
 from . import test_migration_post_header_nav
+from . import test_navegacion_cinco_paginas
+from . import test_paginas_contacto
 from . import test_website_vanteras

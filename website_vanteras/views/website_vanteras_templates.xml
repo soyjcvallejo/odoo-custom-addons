@@ -20,13 +20,15 @@
                 <div class="vnt-page oe_structure" id="wrap">
                     <section class="vnt-hero" aria-labelledby="vnt-titulo">
                         <header class="vnt-head vnt-head--over">
-                            <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                            <a class="vnt-brand" href="/" t-att-aria-label="'Inicio · ' + (website.name or vnt_company.name or 'Vanteras Motors')">
                                 <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
                             </a>
                             <nav class="vnt-nav" aria-label="Navegación principal">
-                                <a href="/electrico-o-hibrido">Eléctrico o híbrido</a>
+                                <a href="/electrico-o-hibrido">Guía de compra</a>
                                 <a href="/como-importamos">Cómo importamos</a>
-                                <a href="#vnt-contacto">Contacto</a>
+                                <a href="/nosotros">Nosotros</a>
+                                <a href="/contacto">Contacto</a>
+                                <a class="vnt-nav__wa" t-if="vnt_wa" t-att-href="'https://wa.me/' + vnt_wa + '?text=' + quote_plus('Hola, quiero asesoría para elegir entre eléctrico o híbrido. Vengo de la portada de Vanteras Motors.')" target="_blank" rel="noopener noreferrer">WhatsApp</a>
                             </nav>
                             <span class="vnt-head__place">Santa Cruz de la Sierra · Bolivia</span>
                         </header>
@@ -164,13 +166,15 @@
                 <div class="vnt-page vnt-page--doc oe_structure" id="wrap">
                     <header class="vnt-doc-head">
                         <div class="vnt-doc-head__inner">
-                            <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                            <a class="vnt-brand" href="/" t-att-aria-label="'Inicio · ' + (website.name or vnt_company.name or 'Vanteras Motors')">
                                 <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
                             </a>
-                            <nav class="vnt-doc-nav" aria-label="Navegación de la guía">
-                                <a href="/">Inicio</a>
+                            <nav class="vnt-doc-nav" aria-label="Navegación principal">
+                                <a href="/electrico-o-hibrido" aria-current="page">Guía de compra</a>
                                 <a href="/como-importamos">Cómo importamos</a>
-                                <a class="vnt-doc-nav__cta" href="/#vnt-contacto">Asesoría</a>
+                                <a href="/nosotros">Nosotros</a>
+                                <a href="/contacto">Contacto</a>
+                                <a class="vnt-doc-nav__cta" t-if="vnt_wa" t-att-href="'https://wa.me/' + vnt_wa + '?text=' + quote_plus('Hola, leí la guía de compra y quiero asesoría según mi uso y mis recorridos.')" target="_blank" rel="noopener noreferrer">WhatsApp</a>
                             </nav>
                         </div>
                     </header>
@@ -445,13 +449,15 @@
                 <div class="vnt-page vnt-page--doc oe_structure" id="wrap">
                     <header class="vnt-doc-head">
                         <div class="vnt-doc-head__inner">
-                            <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                            <a class="vnt-brand" href="/" t-att-aria-label="'Inicio · ' + (website.name or vnt_company.name or 'Vanteras Motors')">
                                 <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
                             </a>
-                            <nav class="vnt-doc-nav" aria-label="Navegación de la importación">
-                                <a href="/">Inicio</a>
-                                <a href="/electrico-o-hibrido">¿Eléctrico o híbrido?</a>
-                                <a class="vnt-doc-nav__cta" href="/#vnt-contacto">Asesoría</a>
+                            <nav class="vnt-doc-nav" aria-label="Navegación principal">
+                                <a href="/electrico-o-hibrido">Guía de compra</a>
+                                <a href="/como-importamos" aria-current="page">Cómo importamos</a>
+                                <a href="/nosotros">Nosotros</a>
+                                <a href="/contacto">Contacto</a>
+                                <a class="vnt-doc-nav__cta" t-if="vnt_wa" t-att-href="'https://wa.me/' + vnt_wa + '?text=' + quote_plus('Hola, quiero consultar sobre la importación bajo pedido de un vehículo.')" target="_blank" rel="noopener noreferrer">WhatsApp</a>
                             </nav>
                         </div>
                     </header>
@@ -729,6 +735,390 @@
             <field name="footer_visible" eval="False"/>
             <field name="website_meta_title">Cómo importamos tu vehículo · Vanteras Motors</field>
             <field name="website_meta_description">Proceso de importación bajo pedido de China a Santa Cruz de la Sierra: pasos, costos a preguntar, exclusiones, vigencia, responsabilidades, preguntas frecuentes y quiénes somos.</field>
+        </record>
+    </data>
+
+    <!-- Bloque 12 · Páginas editables /nosotros y /contacto.
+         noupdate="1": las ediciones hechas con el editor web se conservan al
+         actualizar el módulo. Se publican por URL, sin indexar y sin enlaces
+         desde menús. Contacto leído de la compañía; WhatsApp con mensaje
+         contextual prellenado que el visitante revisa antes de enviar. -->
+    <data noupdate="1">
+        <template id="nosotros_page" name="Vanteras · Nosotros">
+            <t t-call="website.layout" pageName.f="vnt-doc">
+                <t t-set="vnt_company" t-value="website.company_id or res_company"/>
+                <t t-set="vnt_phone" t-value="(vnt_company.phone or '').strip()"/>
+                <t t-set="vnt_email" t-value="(vnt_company.email or '').strip()"/>
+                <t t-set="vnt_wa" t-value="''.join(c for c in vnt_phone if c.isascii() and c.isdigit())"/>
+                <t t-set="vnt_tel" t-value="('+' + vnt_wa) if vnt_wa else ''"/>
+                <t t-set="vnt_addr" t-value="(', '.join([v for v in [x.strip().rstrip('.,') for x in [vnt_company.street, vnt_company.street2, vnt_company.city, vnt_company.state_id.name, vnt_company.country_id.name] if x] if v]) if (vnt_company.street or vnt_company.street2 or vnt_company.city) else '')"/>
+                <t t-set="vnt_logo_src" t-value="'/web/image/website/%s/logo' % website.id"/>
+                <t t-set="vnt_wa_nosotros" t-value="('https://wa.me/' + vnt_wa + '?text=' + quote_plus('Hola, quiero conocer más sobre Vanteras Motors.')) if vnt_wa else ''"/>
+
+                <div class="vnt-page vnt-page--doc oe_structure" id="wrap">
+                    <header class="vnt-doc-head">
+                        <div class="vnt-doc-head__inner">
+                            <a class="vnt-brand" href="/" t-att-aria-label="'Inicio · ' + (website.name or vnt_company.name or 'Vanteras Motors')">
+                                <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                            </a>
+                            <nav class="vnt-doc-nav" aria-label="Navegación principal">
+                                <a href="/electrico-o-hibrido">Guía de compra</a>
+                                <a href="/como-importamos">Cómo importamos</a>
+                                <a href="/nosotros" aria-current="page">Nosotros</a>
+                                <a href="/contacto">Contacto</a>
+                                <a class="vnt-doc-nav__cta" t-if="vnt_wa" t-att-href="'https://wa.me/' + vnt_wa + '?text=' + quote_plus('Hola, quiero conocer más sobre Vanteras Motors.')" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                            </nav>
+                        </div>
+                    </header>
+
+                    <section class="vnt-doc-hero" aria-labelledby="vnt-nosotros-titulo">
+                        <div class="vnt-doc-hero__inner">
+                            <p class="vnt-eyebrow">Quiénes somos</p>
+                            <h1 id="vnt-nosotros-titulo">Importamos vehículos de origen chino bajo pedido</h1>
+                            <p class="vnt-doc-lede">VANTERAS MOTORS trabaja en la importación y comercialización de vehículos eléctricos e híbridos de origen chino en Santa Cruz de la Sierra. Cada vehículo se busca e importa bajo pedido, después de entender tu uso y tus recorridos.</p>
+                            <div class="vnt-actions">
+                                <a class="vnt-btn vnt-btn--primary" t-if="vnt_wa_nosotros" t-att-href="vnt_wa_nosotros" target="_blank" rel="noopener noreferrer">Hablar por WhatsApp<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                                <a class="vnt-btn vnt-btn--outline" href="/como-importamos">Cómo importamos<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                            </div>
+                            <p class="vnt-contact-hint" t-if="vnt_tel">
+                                <span>Asesoría por WhatsApp · </span>
+                                <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                            </p>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section" id="vnt-nosotros-que" aria-labelledby="vnt-nosotros-que-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Qué hacemos</p>
+                            <h2 id="vnt-nosotros-que-t">Importación bajo pedido, con asesoramiento antes de ofertar</h2>
+                            <p class="vnt-doc-intro">Estos son los puntos que sostienen nuestro trabajo y que puedes confirmar por escrito en cada etapa.</p>
+                            <div class="vnt-tech-grid">
+                                <article class="vnt-tech">
+                                    <h3>Importación bajo pedido</h3>
+                                    <p class="vnt-tech__tag">Desde China a Santa Cruz de la Sierra.</p>
+                                    <dl class="vnt-tech__facts">
+                                        <div><dt>Alcance</dt><dd>Trabajamos con vehículos de origen chino que se importan bajo pedido; no afirmamos tener unidades en exhibición.</dd></div>
+                                        <div><dt>Oferta inicial</dt><dd>La oferta inicial se organiza en city cars, sedanes y SUV. Las marcas, modelos y versiones se confirman caso por caso.</dd></div>
+                                    </dl>
+                                </article>
+                                <article class="vnt-tech">
+                                    <h3>Asesoramiento primero</h3>
+                                    <p class="vnt-tech__tag">Según tu uso y tus recorridos.</p>
+                                    <dl class="vnt-tech__facts">
+                                        <div><dt>Antes de ofrecer</dt><dd>Te orientamos según tus recorridos, tus opciones de carga y tu presupuesto. También te decimos con claridad cuándo un eléctrico o un híbrido no encaja con tu caso.</dd></div>
+                                        <div><dt>Sin obligarte a elegir</dt><dd>Puedes hablar con un asesor antes de decidir un modelo o una tecnología.</dd></div>
+                                    </dl>
+                                </article>
+                                <article class="vnt-tech">
+                                    <h3>Gestión integral</h3>
+                                    <p class="vnt-tech__tag">Compra, logística, importación y entrega.</p>
+                                    <dl class="vnt-tech__facts">
+                                        <div><dt>Qué acompañamos</dt><dd>Acompañamos la compra, la logística, la importación y la entrega.</dd></div>
+                                        <div><dt>Qué queda por escrito</dt><dd>El alcance, los costos, la vigencia y la responsabilidad de cada etapa se fijan en la cotización.</dd></div>
+                                    </dl>
+                                </article>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section vnt-doc-section--soft" id="vnt-nosotros-como" aria-labelledby="vnt-nosotros-como-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Cómo trabajamos</p>
+                            <h2 id="vnt-nosotros-como-t">Primero entendemos tu caso, después importamos</h2>
+                            <ol class="vnt-ruta">
+                                <li class="vnt-ruta__step">
+                                    <span class="vnt-ruta__num">01</span>
+                                    <div class="vnt-ruta__body">
+                                        <h3>Escuchamos tu uso</h3>
+                                        <p>Antes de ofrecer un vehículo, hablamos de tus recorridos, de dónde podrías cargar y de tu presupuesto.</p>
+                                    </div>
+                                </li>
+                                <li class="vnt-ruta__step">
+                                    <span class="vnt-ruta__num">02</span>
+                                    <div class="vnt-ruta__body">
+                                        <h3>Buscamos opciones</h3>
+                                        <p>Con eso definido, buscamos alternativas en el mercado chino y te compartimos la información que el proveedor confirma.</p>
+                                    </div>
+                                </li>
+                                <li class="vnt-ruta__step">
+                                    <span class="vnt-ruta__num">03</span>
+                                    <div class="vnt-ruta__body">
+                                        <h3>Cotizamos por escrito</h3>
+                                        <p>Antes de pagar recibes el alcance, las exclusiones, la vigencia y la forma de pago. Los plazos y costos se confirman en la cotización.</p>
+                                    </div>
+                                </li>
+                                <li class="vnt-ruta__step">
+                                    <span class="vnt-ruta__num">04</span>
+                                    <div class="vnt-ruta__body">
+                                        <h3>Importamos y entregamos</h3>
+                                        <p>Gestionamos la compra, la logística y la importación, y coordinamos la entrega en Santa Cruz de la Sierra.</p>
+                                    </div>
+                                </li>
+                            </ol>
+                            <p class="vnt-doc-note">Los precios no se publican en la web: cada importación se cotiza según su alcance, con vigencia y exclusiones por escrito.</p>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section" id="vnt-nosotros-contacto" aria-labelledby="vnt-nosotros-contacto-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Contacto</p>
+                            <h2 id="vnt-nosotros-contacto-t">Dónde estamos y cómo escribirnos</h2>
+                            <div class="vnt-about">
+                                <div class="vnt-about__text">
+                                    <p>Atendemos desde Santa Cruz de la Sierra, Bolivia, y coordinamos la importación bajo pedido desde China.</p>
+                                    <p>Para consultas generales puedes usar WhatsApp, llamar o escribir por correo. Si quieres iniciar una asesoría, cuéntanos qué uso le das al vehículo, cuánto recorres y dónde podrías cargarlo.</p>
+                                    <p>Si ya sabes qué buscas, también puedes revisar <a class="vnt-cost-link" href="/como-importamos">cómo importamos</a> antes de cotizar.</p>
+                                </div>
+                                <dl class="vnt-about__facts">
+                                    <div t-if="vnt_addr">
+                                        <dt>Dónde estamos</dt>
+                                        <dd><address class="vnt-about__addr"><t t-out="vnt_addr"/></address></dd>
+                                    </div>
+                                    <div t-if="vnt_wa or vnt_tel or vnt_email">
+                                        <dt>Contacto</dt>
+                                        <dd>
+                                            <ul class="vnt-about__contact">
+                                                <li t-if="vnt_wa"><a t-att-href="'https://wa.me/' + vnt_wa" target="_blank" rel="noopener noreferrer">WhatsApp <t t-out="vnt_phone"/></a></li>
+                                                <li t-if="vnt_tel"><a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a></li>
+                                                <li t-if="vnt_email"><a t-att-href="'mailto:' + vnt_email"><t t-out="vnt_email"/></a></li>
+                                            </ul>
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt>Zona de atención</dt>
+                                        <dd>Santa Cruz de la Sierra, Bolivia</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-cta" aria-labelledby="vnt-nosotros-cta-t">
+                        <div class="vnt-doc-cta__inner">
+                            <p class="vnt-eyebrow">Siguiente paso</p>
+                            <h2 id="vnt-nosotros-cta-t">Conversemos sobre tu caso.</h2>
+                            <p class="vnt-doc-cta__text">Cuéntanos qué uso le das al vehículo, cuánto recorres y dónde podrías cargarlo. Te orientamos antes de hablar de un modelo o de una cotización.</p>
+                            <div class="vnt-actions">
+                                <a class="vnt-btn vnt-btn--primary" href="/contacto">Ver canales de contacto<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                                <a class="vnt-btn vnt-btn--ghost" href="/como-importamos">Cómo importamos<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                            </div>
+                            <p class="vnt-contact-hint" t-if="vnt_tel">
+                                <span>Asesoría por WhatsApp · </span>
+                                <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                            </p>
+                        </div>
+                    </section>
+
+                    <footer class="vnt-foot" id="vnt-nosotros-foot">
+                        <div class="vnt-foot__inner">
+                            <div class="vnt-foot__grid">
+                                <div class="vnt-foot__brand">
+                                    <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                                        <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                                    </a>
+                                    <p class="vnt-foot__tag">Importación bajo pedido de vehículos de origen chino.</p>
+                                </div>
+                                <div class="vnt-foot__col vnt-foot__col--contact">
+                                    <h2>Contacto</h2>
+                                    <ul class="vnt-foot__list" t-if="vnt_wa or vnt_tel">
+                                        <li t-if="vnt_wa">
+                                            <span>WhatsApp</span>
+                                            <a t-att-href="'https://wa.me/' + vnt_wa" target="_blank" rel="noopener noreferrer"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                        <li t-if="vnt_tel">
+                                            <span>Teléfono</span>
+                                            <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                    </ul>
+                                    <ul class="vnt-foot__list" t-if="vnt_email or vnt_addr">
+                                        <li t-if="vnt_email">
+                                            <span>Correo</span>
+                                            <a t-att-href="'mailto:' + vnt_email"><t t-out="vnt_email"/></a>
+                                        </li>
+                                        <li t-if="vnt_addr">
+                                            <span>Dirección</span>
+                                            <address class="vnt-foot__addr"><t t-out="vnt_addr"/></address>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="vnt-foot__base">
+                                <span>VANTERAS Motors · Santa Cruz de la Sierra</span>
+                                <span>Aviso de privacidad · pendiente de aprobación.</span>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            </t>
+        </template>
+
+        <record id="nosotros_page_record" model="website.page">
+            <field name="url">/nosotros</field>
+            <field name="view_id" ref="nosotros_page"/>
+            <field name="is_published" eval="True"/>
+            <field name="website_indexed" eval="False"/>
+            <field name="header_visible" eval="False"/>
+            <field name="footer_visible" eval="False"/>
+            <field name="website_meta_title">Quiénes somos · Vanteras Motors</field>
+            <field name="website_meta_description">VANTERAS MOTORS importa bajo pedido vehículos eléctricos e híbridos de origen chino a Santa Cruz de la Sierra, con asesoramiento según tu uso y tus recorridos.</field>
+        </record>
+
+        <template id="contacto_page" name="Vanteras · Contacto">
+            <t t-call="website.layout" pageName.f="vnt-doc">
+                <t t-set="vnt_company" t-value="website.company_id or res_company"/>
+                <t t-set="vnt_phone" t-value="(vnt_company.phone or '').strip()"/>
+                <t t-set="vnt_email" t-value="(vnt_company.email or '').strip()"/>
+                <t t-set="vnt_wa" t-value="''.join(c for c in vnt_phone if c.isascii() and c.isdigit())"/>
+                <t t-set="vnt_tel" t-value="('+' + vnt_wa) if vnt_wa else ''"/>
+                <t t-set="vnt_addr" t-value="(', '.join([v for v in [x.strip().rstrip('.,') for x in [vnt_company.street, vnt_company.street2, vnt_company.city, vnt_company.state_id.name, vnt_company.country_id.name] if x] if v]) if (vnt_company.street or vnt_company.street2 or vnt_company.city) else '')"/>
+                <t t-set="vnt_logo_src" t-value="'/web/image/website/%s/logo' % website.id"/>
+                <t t-set="vnt_wa_contacto" t-value="('https://wa.me/' + vnt_wa + '?text=' + quote_plus('Hola, quiero hacer una consulta a Vanteras Motors.')) if vnt_wa else ''"/>
+
+                <div class="vnt-page vnt-page--doc oe_structure" id="wrap">
+                    <header class="vnt-doc-head">
+                        <div class="vnt-doc-head__inner">
+                            <a class="vnt-brand" href="/" t-att-aria-label="'Inicio · ' + (website.name or vnt_company.name or 'Vanteras Motors')">
+                                <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                            </a>
+                            <nav class="vnt-doc-nav" aria-label="Navegación principal">
+                                <a href="/electrico-o-hibrido">Guía de compra</a>
+                                <a href="/como-importamos">Cómo importamos</a>
+                                <a href="/nosotros">Nosotros</a>
+                                <a href="/contacto" aria-current="page">Contacto</a>
+                                <a class="vnt-doc-nav__cta" t-if="vnt_wa" t-att-href="'https://wa.me/' + vnt_wa + '?text=' + quote_plus('Hola, quiero hacer una consulta a Vanteras Motors.')" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                            </nav>
+                        </div>
+                    </header>
+
+                    <section class="vnt-doc-hero" aria-labelledby="vnt-contacto-titulo">
+                        <div class="vnt-doc-hero__inner">
+                            <p class="vnt-eyebrow">Atención por WhatsApp, teléfono y correo</p>
+                            <h1 id="vnt-contacto-titulo">Contacto</h1>
+                            <p class="vnt-doc-lede">Escríbenos para una consulta general o para iniciar una asesoría. Te orientamos según tu uso y tus recorridos antes de hablar de un modelo. Esta página no tiene formulario: eliges el canal que prefieras.</p>
+                            <div class="vnt-actions">
+                                <a class="vnt-btn vnt-btn--primary" t-if="vnt_wa_contacto" t-att-href="vnt_wa_contacto" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                                <a class="vnt-btn vnt-btn--outline" href="#vnt-contacto-canales">Ver canales<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                            </div>
+                            <p class="vnt-contact-hint" t-if="vnt_tel">
+                                <span>También puedes llamar al </span>
+                                <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                            </p>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section" id="vnt-contacto-canales" aria-labelledby="vnt-contacto-canales-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Canales de atención</p>
+                            <h2 id="vnt-contacto-canales-t">Elige cómo escribirnos</h2>
+                            <p class="vnt-doc-intro">Los datos se leen de la ficha de la compañía. Si un canal no está configurado, no se muestra.</p>
+                            <div class="vnt-contact-grid">
+                                <article class="vnt-contact-card" t-if="vnt_wa">
+                                    <h3>WhatsApp</h3>
+                                    <p class="vnt-contact-card__value"><t t-out="vnt_phone"/></p>
+                                    <a class="vnt-btn vnt-btn--primary" t-att-href="vnt_wa_contacto" target="_blank" rel="noopener noreferrer">Abrir WhatsApp<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                                    <p class="vnt-contact-card__note">WhatsApp abre la conversación con un mensaje ya escrito; la página no envía nada por sí sola. Puedes revisarlo o cambiarlo antes de pulsar enviar.</p>
+                                </article>
+                                <article class="vnt-contact-card" t-if="vnt_tel">
+                                    <h3>Teléfono</h3>
+                                    <a class="vnt-btn vnt-btn--outline" t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                                    <p class="vnt-contact-card__note">Llamada directa al número registrado en la compañía.</p>
+                                </article>
+                                <article class="vnt-contact-card" t-if="vnt_email">
+                                    <h3>Correo</h3>
+                                    <a class="vnt-contact-card__link" t-att-href="'mailto:' + vnt_email"><t t-out="vnt_email"/></a>
+                                    <p class="vnt-contact-card__note">Puedes escribirnos por correo electrónico para consultas generales o para enviar información de tu caso.</p>
+                                </article>
+                                <article class="vnt-contact-card" t-if="vnt_addr">
+                                    <h3>Dirección</h3>
+                                    <address class="vnt-contact-address"><t t-out="vnt_addr"/></address>
+                                    <p class="vnt-contact-card__note">Domicilio registrado en los datos de la compañía.</p>
+                                </article>
+                            </div>
+                            <p class="vnt-contact-empty" t-if="not (vnt_wa or vnt_tel or vnt_email or vnt_addr)">No hay datos de contacto configurados en este sitio. Se mostrarán aquí cuando la compañía los tenga registrados.</p>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-section vnt-doc-section--soft" id="vnt-contacto-antes" aria-labelledby="vnt-contacto-antes-t">
+                        <div class="vnt-doc-inner">
+                            <p class="vnt-eyebrow">Antes de escribir</p>
+                            <h2 id="vnt-contacto-antes-t">Qué nos ayuda a orientarte</h2>
+                            <ul class="vnt-questions">
+                                <li>Cuéntanos qué uso le das al vehículo y cuánto recorres al día o a la semana.</li>
+                                <li>Indica si puedes cargar en casa, en el garaje o en puntos públicos.</li>
+                                <li>Si ya tienes un modelo en mente, compártelo; si no, también podemos orientarte.</li>
+                                <li>Para revisar etapas, costos y exclusiones, consulta <a class="vnt-cost-link" href="/como-importamos">cómo importamos</a>.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="vnt-doc-cta" aria-labelledby="vnt-contacto-cta-t">
+                        <div class="vnt-doc-cta__inner">
+                            <p class="vnt-eyebrow">Asesoría</p>
+                            <h2 id="vnt-contacto-cta-t">Te orientamos antes de cotizar.</h2>
+                            <p class="vnt-doc-cta__text">Hablamos de tu uso, tus recorridos y tus opciones de carga. Si luego decides avanzar, te explicamos cómo es la importación bajo pedido desde China a Santa Cruz de la Sierra.</p>
+                            <div class="vnt-actions">
+                                <a class="vnt-btn vnt-btn--primary" t-if="vnt_wa_contacto" t-att-href="vnt_wa_contacto" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                                <a class="vnt-btn vnt-btn--ghost" href="/electrico-o-hibrido">¿Eléctrico o híbrido?<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a>
+                            </div>
+                            <p class="vnt-contact-hint" t-if="vnt_tel">
+                                <span>Asesoría por WhatsApp · </span>
+                                <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                            </p>
+                        </div>
+                    </section>
+
+                    <footer class="vnt-foot" id="vnt-contacto-foot">
+                        <div class="vnt-foot__inner">
+                            <div class="vnt-foot__grid">
+                                <div class="vnt-foot__brand">
+                                    <a class="vnt-brand" href="/" t-att-aria-label="website.name or vnt_company.name or 'Vanteras Motors'">
+                                        <img t-att-src="vnt_logo_src" t-att-alt="website.name or vnt_company.name or 'Vanteras Motors'" width="238"/>
+                                    </a>
+                                    <p class="vnt-foot__tag">Importación bajo pedido de vehículos de origen chino.</p>
+                                </div>
+                                <div class="vnt-foot__col vnt-foot__col--contact">
+                                    <h2>Contacto</h2>
+                                    <ul class="vnt-foot__list" t-if="vnt_wa or vnt_tel">
+                                        <li t-if="vnt_wa">
+                                            <span>WhatsApp</span>
+                                            <a t-att-href="'https://wa.me/' + vnt_wa" target="_blank" rel="noopener noreferrer"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                        <li t-if="vnt_tel">
+                                            <span>Teléfono</span>
+                                            <a t-att-href="'tel:' + vnt_tel"><t t-out="vnt_phone"/></a>
+                                        </li>
+                                    </ul>
+                                    <ul class="vnt-foot__list" t-if="vnt_email or vnt_addr">
+                                        <li t-if="vnt_email">
+                                            <span>Correo</span>
+                                            <a t-att-href="'mailto:' + vnt_email"><t t-out="vnt_email"/></a>
+                                        </li>
+                                        <li t-if="vnt_addr">
+                                            <span>Dirección</span>
+                                            <address class="vnt-foot__addr"><t t-out="vnt_addr"/></address>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="vnt-foot__base">
+                                <span>VANTERAS Motors · Santa Cruz de la Sierra</span>
+                                <span>Aviso de privacidad · pendiente de aprobación.</span>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            </t>
+        </template>
+
+        <record id="contacto_page_record" model="website.page">
+            <field name="url">/contacto</field>
+            <field name="view_id" ref="contacto_page"/>
+            <field name="is_published" eval="True"/>
+            <field name="website_indexed" eval="False"/>
+            <field name="header_visible" eval="False"/>
+            <field name="footer_visible" eval="False"/>
+            <field name="website_meta_title">Contacto · Vanteras Motors</field>
+            <field name="website_meta_description">Contacto por WhatsApp, teléfono y correo con Vanteras Motors en Santa Cruz de la Sierra. Asesoría según tu uso y tus recorridos, sin formulario.</field>
         </record>
     </data>
 </odoo>
