@@ -166,6 +166,24 @@ body:has(.vnt-page) a.o_skip_to_content:focus-visible {
         border-bottom-color: var(--vnt-green);
     }
 
+    /* WhatsApp destacado de la navegación: mismo enlace nativo, resaltado
+       con el verde de marca; sin JS ni iconos externos. */
+    .vnt-nav .vnt-nav__wa {
+        min-height: 44px;
+        padding: 8px 14px;
+        background: var(--vnt-green);
+        color: var(--vnt-graphite-deep);
+        font-weight: 600;
+        border-bottom: 0;
+        border-radius: 2px;
+        transition: background .2s ease;
+    }
+
+    .vnt-nav .vnt-nav__wa:hover {
+        background: #27b695;
+        border-bottom-color: transparent;
+    }
+
     /* Sobre la fotografía, el anillo blanco del foco se lee mejor que el verde. */
     .vnt-head .vnt-brand:focus-visible,
     .vnt-nav a:focus-visible {
@@ -624,6 +642,11 @@ body:has(.vnt-page) a.o_skip_to_content:focus-visible {
 @media (max-width: 374px) {
     .vnt-page .vnt-nav {
         font-size: 12.5px;
+        gap: 0 14px;
+    }
+
+    .vnt-page .vnt-nav .vnt-nav__wa {
+        padding: 8px 10px;
     }
 }
 
@@ -1001,6 +1024,11 @@ body:has(.vnt-page--doc),
 
 .vnt-doc-nav a:hover {
     border-bottom-color: var(--vnt-green);
+}
+
+.vnt-page--doc .vnt-doc-nav a:focus-visible {
+    outline: 2px solid var(--vnt-white);
+    outline-offset: 2px;
 }
 
 .vnt-doc-nav .vnt-doc-nav__cta {
@@ -2012,5 +2040,88 @@ body:has(.vnt-page--doc),
         #vnt-costo-uso .vnt-actions .vnt-btn {
             flex: 0 0 auto;
         }
+    }
+}
+
+/* ---------- Contacto (bloque 12) ---------- */
+.vnt-page--doc .vnt-contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 26px;
+}
+
+.vnt-page--doc .vnt-contact-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    background: #FFFFFF;
+    border: 1px solid var(--vnt-line-light);
+    border-top: 3px solid var(--vnt-green);
+    padding: 20px 18px 22px;
+}
+
+.vnt-page--doc .vnt-contact-card h3 {
+    font-size: 1.15rem;
+    line-height: 1.25;
+}
+
+.vnt-page--doc .vnt-contact-card__value,
+.vnt-page--doc .vnt-contact-address {
+    margin: 0;
+    max-width: 40ch;
+    color: #2F3236;
+    font-size: 15.5px;
+    line-height: 1.5;
+    font-style: normal;
+    overflow-wrap: anywhere;
+}
+
+.vnt-page--doc .vnt-contact-card__note {
+    max-width: 52ch;
+    color: #4A4D51;
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.vnt-page--doc .vnt-contact-card .vnt-btn {
+    min-height: 44px;
+}
+
+.vnt-page--doc .vnt-contact-card__link {
+    color: var(--vnt-ink);
+    font-size: 15.5px;
+    line-height: 1.5;
+    text-decoration: underline;
+    text-decoration-color: var(--vnt-green);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+    overflow-wrap: anywhere;
+    transition: text-decoration-color .2s ease;
+}
+
+.vnt-page--doc .vnt-contact-card__link:hover {
+    text-decoration-color: var(--vnt-ink);
+}
+
+.vnt-page--doc .vnt-contact-empty {
+    margin-top: 22px;
+    max-width: 64ch;
+    color: #4A4D51;
+    font-size: 15.5px;
+    line-height: 1.55;
+}
+
+@media (min-width: 640px) {
+    .vnt-page--doc .vnt-contact-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vnt-page--doc .vnt-contact-card__link {
+        transition: none !important;
     }
 }
