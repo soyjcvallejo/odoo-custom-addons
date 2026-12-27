@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="vehicle_specs" name="Vehicle specifications">
+        <section
+            id="o_vanteras_vehicle_specs"
+            class="o_vanteras_vehicle_specs mb-3"
+            aria-labelledby="o_vanteras_vehicle_specs_title"
+        >
+            <h2 id="o_vanteras_vehicle_specs_title" class="h5">Especificaciones</h2>
+            <dl class="row mb-0">
+                <div
+                    t-foreach="vanteras_vehicle_specs"
+                    t-as="spec"
+                    t-attf-class="col-12 o_vanteras_spec o_vanteras_spec_#{spec['key']}"
+                    t-att-data-spec="spec['key']"
+                >
+                    <dt class="col-5 mb-1"><t t-out="spec['label']"/></dt>
+                    <dd class="col-7 mb-1"><t t-out="spec['value']"/></dd>
+                </div>
+            </dl>
+        </section>
+    </template>
+
+    <template id="vehicle_version_selector" name="Vehicle version selector">
+        <nav
+            id="o_vanteras_version_selector"
+            class="o_vanteras_version_selector mb-3"
+            aria-label="Versiones disponibles"
+        >
+            <h2 class="h5">Versiones</h2>
+            <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
+                <li t-foreach="vanteras_vehicle_versions" t-as="version">
+                    <a
+                        t-att-href="version['url']"
+                        t-attf-class="btn btn-sm #{'btn-primary' if version['current'] else 'btn-outline-primary'}"
+                        t-att-aria-current="'page' if version['current'] else False"
+                    >
+                        <t t-out="version['label']"/>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </template>
+
+    <template id="product_vehicle_info" inherit_id="website_sale.product_title">
+        <xpath
+            expr="//h1[@t-field='product.name']"
+            position="after"
+        >
+            <t t-if="vanteras_vehicle_specs" t-call="website_vanteras_catalog.vehicle_specs"/>
+            <t t-if="vanteras_vehicle_versions" t-call="website_vanteras_catalog.vehicle_version_selector"/>
+        </xpath>
+    </template>
+
+    <template id="product_vehicle_quote_cta" inherit_id="website_sale.cta_wrapper">
+        <xpath expr="//div[@id='contact_us_wrapper']/a" position="replace">
+            <t t-if="vanteras_whatsapp_quote_url">
+                <a
+                    t-att-href="vanteras_whatsapp_quote_url"
+                    class="btn btn-primary flex-grow-1 w-100"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >Solicitar cotización</a>
+            </t>
+            <t t-else="">
+                <a
+                    t-att-href="website._get_contact_us_url(combination_info.get('display_name', ''))"
+                    class="btn btn-primary flex-grow-1 w-100"
+                >
+                    Contact Us
+                </a>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="product_vehicle_tile_hide_price" inherit_id="website_sale.products_item">
+        <xpath expr="//t[@t-set='hide_price']" position="attributes">
+            <attribute name="t-value">(not template_price_vals['price_reduce'] and (website._vanteras_catalog_is_quote_only_product(product) or (website.prevent_sale and website._prevent_product_sale(product, True))))</attribute>
+        </xpath>
+    </template>
+
+    <template id="product_vehicle_shop_sort" inherit_id="website_sale.sort">
+        <xpath expr="//t[@t-set='_current_sort']" position="attributes">
+            <attribute name="t-value">isSortingBy and isSortingBy[0][0] or website._vanteras_catalog_default_sort()</attribute>
+        </xpath>
+        <xpath expr="//span[@t-else='']" position="attributes">
+            <attribute name="t-out">dict(website_sale_sortable)[website._vanteras_catalog_default_sort()]</attribute>
+        </xpath>
+    </template>
+
+    <template id="product_vehicle_shop_products" inherit_id="website_sale.products">
+        <xpath expr="//div[@id='o_wsale_container']" position="attributes">
+            <attribute name="t-att-data-default-sort">website._vanteras_catalog_default_sort()</attribute>
+        </xpath>
+    </template>
+
+    <template id="product_vehicle_shop_offcanvas" inherit_id="website_sale.o_wsale_offcanvas">
+        <xpath expr="//t[@t-set='isSortingBy'][@t-else='']" position="attributes">
+            <attribute name="t-value">website._vanteras_catalog_default_sort()</attribute>
+        </xpath>
+    </template>
+</odoo>
